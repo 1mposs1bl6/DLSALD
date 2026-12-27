@@ -29,11 +29,18 @@ export type QuestData = {
 	NectarType: string?,
 }
 
+export type ManualQuest = {
+	Title: string,
+	Description: string,
+}
+
 export type StateQuests = {
 	List: { QuestData },
 	Priority: { QuestData },
 	Planters: { QuestData },
 	Puffshrooms: { QuestData },
+	--- Active tasks which are switched off or can't be automated
+	Manual: { ManualQuest },
 }
 
 const StateQuests: StateQuests = {
@@ -41,10 +48,40 @@ const StateQuests: StateQuests = {
 	Priority = {},
 	Planters = {},
 	Puffshrooms = {},
+	Manual = {},
 }
 
-const function npc_enabled(npc: string, repeatable: boolean)
-	return npc == "Black Bear" and not repeatable and StateConfig.quest_blackbear
+-- items that drop while farming, mapped to the field which drops them the most (true = any field)
+const PASSIVE_ITEMS: { [string]: (string | boolean)? } = {
+	Snowflake = true,
+	Treat = true,
+	Gumdrops = true,
+	MoonCharm = true,
+	GingerbreadBear = true,
+
+	Strawberry = "Strawberry Field",
+	Blueberry = "Blue Flower Field",
+	SunflowerSeed = "Sunflower Field",
+	Pineapple = "Pineapple Patch",
+}
+
+const PASSIVE_TOKENS: { [string]: boolean? } = {
+	Ability = true,
+	Honey = true,
+	Leaves = true,
+	Snowflake = true,
+	Treat = true,
+}
+
+--- For tags like "In Clover Field" and "Honey In Sunflower Field"
+const function get_token_field(tag: string?): string?
+	const field = if tag then string.match(tag, "^In (.+)$") or string.match(tag, "^Honey In (.+)$") else nil
+	return if field and FieldNames[field] then field else nil
+end
+
+const function npc_enabled(npc: string, repeatable: boolean, theme: string?)
+	return theme == "Xmas" and StateConfig.quest_xmas_all
+		or npc == "Black Bear" and not repeatable and StateConfig.quest_blackbear
 		or npc == "Mother Bear" and StateConfig.quest_motherbear
 		or npc == "Panda Bear" and StateConfig.quest_pandabear
 		or npc == "Science Bear" and StateConfig.quest_sciencebear
@@ -88,9 +125,22 @@ const function get_quest_type(task_info: Types.QuestTask): string?
 			return "Rage"
 		elseif StateConfig.quest_planters and task_info.Tag and string.find(task_info.Tag, "Planter", 1, true) then
 			return "Planter Tokens"
+		elseif
+			StateConfig.quest_passive
+			and not task_info.Tags
+			and (not task_info.Tag or PASSIVE_TOKENS[task_info.Tag] or get_token_field(task_info.Tag))
+		then
+			return "Passive"
 		end
+	elseif task_info.Type == "Make Honey" or task_info.Type == "Convert Pollen" then
+		return if StateConfig.quest_passive then "Passive" else nil
+	elseif task_info.Type == "Give Presents" then
+		return if StateConfig.quest_presents then "Present" else nil
+	elseif task_info.Type == "Feed Treats" then
+		return if StateConfig.quest_feed_bees then "Feed" else nil
 	elseif task_info.Type == "Use Toy" then
-		return if StateConfig.quest_toys then "Toy" else nil
+		--cannons have no cooldown and only launch you
+		return if StateConfig.quest_toys and not string.find(task_info.Toy, "Cannon", 1, true) then "Toy" else nil
 	elseif task_info.Type == "Match Pairs" then
 		return if StateConfig.quest_memory_match then "Match" else nil
 	elseif task_info.Type == "Donate To Wind Shrine" then
@@ -103,7 +153,7 @@ const function get_quest_type(task_info: Types.QuestTask): string?
 		return if StateConfig.quest_puffs then "Puffshrooms" else nil
 	elseif task_info.Type == "Have Total" then
 		const tag = task_info.Tag
-		if StateConfig.quest_near_blooms and type(tag) == "table" and tag[1] == "Petals" then
+		if StateConfig.quest_near_blooms and type(tag) == "table" and tag[1] == "Petals" and tag[2] == "Caught" then
 			return "Blooms"
 		end
 	elseif task_info.Type == "Use Items" then
@@ -115,7 +165,10 @@ const function get_quest_type(task_info: Types.QuestTask): string?
 	elseif task_info.Type == "Have Bees" then
 		return if StateConfig.quest_level_bees and task_info.Level then "Level" else nil
 	elseif task_info.Type == "Collect Items" then
-		return if StateConfig.quest_planters and task_info.Source == "Planter" then "Planter Items" else nil
+		if task_info.Source then
+			return if StateConfig.quest_planters and task_info.Source == "Planter" then "Planter Items" else nil
+		end
+		return if StateConfig.quest_passive and PASSIVE_ITEMS[task_info.Item] then "Passive" else nil
 	elseif task_info.Type == "Collect Nectar" then
 		return if StateConfig.quest_planters and task_info.NectarType then "Planter Nectar" else nil
 	end
@@ -127,7 +180,9 @@ const function Refresh()
 	const data = Cache()
 	const list, priority = StateQuests.List, StateQuests.Priority
 	const planters, puffshrooms = StateQuests.Planters, StateQuests.Puffshrooms
+	const manual = StateQuests.Manual
 
+	table.clear(manual)
 	table.clear(list)
 	table.clear(priority)
 	table.clear(planters)
@@ -140,8 +195,8 @@ const function Refresh()
 			quest_data
 			and quest_data.NPC
 			and not quest_data.Hidden
-			and (StateConfig.quest_xmas and quest_data.Theme == "Xmas" or quest_data.Theme ~= "Xmas")
-			and npc_enabled(quest_data.NPC, quest_data.Repeatable)
+			and (quest_data.Theme ~= "Xmas" or StateConfig.quest_xmas or StateConfig.quest_xmas_all)
+			and npc_enabled(quest_data.NPC, quest_data.Repeatable, quest_data.Theme)
 		then
 			local tasks = quest_data.Tasks
 			const progress = Remotes.QuestProgress(tasks, data, v.StartValues, quest_data.Name)
@@ -159,10 +214,6 @@ const function Refresh()
 					const task_info = tasks[i]
 					const quest_type = get_quest_type(task_info)
 
-					if not quest_type then
-						continue
-					end
-
 					local description = task_info.Description
 					if type(description) == "function" then
 						description = SecureCall(description, ReplicatedStorage.Gui.QuestMenu.QuestMenuData, data)
@@ -179,6 +230,14 @@ const function Refresh()
 						if type(display_name) ~= "string" then
 							continue
 						end
+					end
+
+					if not quest_type then
+						table.insert(manual, {
+							Title = display_name or quest_data.Name,
+							Description = description,
+						})
+						continue
 					end
 
 					const quest: QuestData = {
@@ -204,7 +263,9 @@ const function Refresh()
 						const is_zone = task_info.Zone and FieldNames[task_info.Zone] ~= nil
 						const color = task_info.Color
 
-						if not is_zone and not color then
+						--needs a locked field or a specific tool
+						if not is_zone and not color and (task_info.Zone or task_info.Tag) then
+							table.insert(manual, { Title = quest.Title, Description = description })
 							continue
 						end
 
@@ -225,6 +286,27 @@ const function Refresh()
 						elseif color then
 							quest.Type2 = "Color"
 							quest.Color = color
+						else
+							quest.Type2 = "Any"
+						end
+
+						table.insert(list, quest)
+					elseif quest_type == "Passive" then
+						const item_field = if task_info.Type == "Collect Items"
+							then PASSIVE_ITEMS[task_info.Item]
+							else nil
+
+						const field = if type(item_field) == "string"
+							then item_field
+							elseif task_info.Type == "Collect Tokens" then get_token_field(task_info.Tag)
+							else nil
+
+						quest.NPC = quest_data.NPC
+						if field and FieldNames[field] then
+							quest.Type2 = "Field"
+							quest.Field = field
+						else
+							quest.Type2 = "Any"
 						end
 
 						table.insert(list, quest)
@@ -253,8 +335,21 @@ const function Refresh()
 							quest.NPC = quest_data.NPC
 							table.insert(list, quest)
 						end
-					elseif quest_type == "Items" and string.find(quest.Description, "Feed", 1, true) then
+					elseif
+						quest_type == "Feed"
+						or quest_type == "Items" and string.find(quest.Description, "Feed", 1, true)
+					then
+						if not StateConfig.quest_feed_bees then
+							table.insert(manual, { Title = quest.Title, Description = description })
+							continue
+						end
+
 						quest.Type = "Feed"
+						quest.Item = if task_info.Type == "Use Items" then task_info.Item else "Treat"
+						quest.Progress = task_prog
+						table.insert(priority, quest)
+					elseif quest_type == "Items" then
+						quest.Item = task_info.Item
 						quest.Progress = task_prog
 						table.insert(priority, quest)
 					elseif

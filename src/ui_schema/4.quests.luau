@@ -50,10 +50,18 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 			"Gumdrops",
 		}, "Gumdrops"),
 
+		UI.Switch("Auto Beesmas Quests (All NPCs)", "quest_xmas_all", false, {
+			ShowIf = { Id = IsBeesmas },
+			Tooltip = "Accepts and claims Beesmas quests from all NPCs and does the tasks it can. Other tasks are listed in the console. Quests that take your stickers are never claimed.",
+		}),
+		UI.Switch("Give Presents To NPCs", "quest_presents", true, { ShowIf = { Id = IsBeesmas } }),
 		UI.Switch("Do Xmas Quests", "quest_xmas", false, { ShowIf = { Id = IsBeesmas } }),
 		UI.Switch("Prioritise Xmas Quests", "quest_xmas_prio", false, { ShowIf = { Id = IsBeesmas } }),
 		UI.Switch("Farm Pollen", "quest_pollen", true),
 		UI.Switch("Farm Goo", "quest_goo", true),
+		UI.Switch("Farm Tokens & Items", "quest_passive", true, {
+			Tooltip = "Honey, tokens and items that drop while farming, like snowflakes and treats.",
+		}),
 		UI.Switch("Farm Mobs", "quest_mobs", true),
 		UI.Switch("Farm Ants", "quest_ants", false, { Tooltip = "This uses the settings in Combat > Ant Challenge" }),
 		UI.Switch("Farm Rage Tokens", "quest_rage_tokens", true),

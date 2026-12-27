@@ -17,4 +17,11 @@ export type Events = {
 
 	-- RemoteFunctions
 	ItemPackageEvent: (action: string, data: EquipData) -> boolean,
+	ConstructHiveCellFromEgg: (
+		x: number,
+		y: number,
+		item: string,
+		amount: number?,
+		until_gifted: boolean?
+	) -> (number?, boolean?, Types.HoneycombData?, { unknown }?, Types.CacheNumberMap?),
 }

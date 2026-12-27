@@ -25,7 +25,8 @@ const STALL_COOLDOWN = 15
 
 local next_dialog, next_match = 0, 0
 
-const function DoDialog(): boolean
+--- `prefer`: picks the option containing this text when it's available
+const function DoDialog(prefer: string?): boolean
 	const rbc = false --todo rbc:  quests.rbc and os.clock() - quests.rbc < 0.1
 	local cancel = not rbc
 	local first = rbc
@@ -65,8 +66,20 @@ const function DoDialog(): boolean
 		if Options.Visible then
 			local option = Options.Option1
 			local found_cancel = false
+			local preferred: TextButton?
 
-			if cancel then
+			if prefer then
+				for _, v in Options:GetChildren() do
+					if v:IsA("TextButton") and v.Visible and string.find(v.Text, prefer, 1, true) then
+						preferred = v
+						break
+					end
+				end
+			end
+
+			if preferred then
+				option = preferred
+			elseif cancel then
 				for _, v in Options:GetChildren() do
 					if v:IsA("TextButton") and v.Visible and string.find(v.Text, "Cancel", 1, true) then
 						found_cancel = true
@@ -78,7 +91,7 @@ const function DoDialog(): boolean
 				option = Options.Option2
 			end
 
-			if not first and not found_cancel then
+			if not first and not found_cancel and not preferred then
 				const new_option = if Options.Option3.Visible
 					then Options.Option3
 					elseif Options.Option2.Visible then Options.Option2

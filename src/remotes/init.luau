@@ -195,6 +195,7 @@ return {
 	--for quests
 	Collectors = debug.getupvalue(require(ReplicatedStorage.Collectors).SyncStats, 1) :: Types.Collectors,
 	NPCData = debug.getupvalue(require(ReplicatedStorage.NPCs).Get, 1) :: Types.Npcs,
+	NPCs = require(ReplicatedStorage.NPCs),
 	QuestData = debug.getupvalue(Quests.Get, 1) :: Types.Quests,
 	QuestProgress = QuestProgress,
 
