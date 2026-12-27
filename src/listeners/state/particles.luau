@@ -12,6 +12,48 @@ export type ShowerData = {
 	Field: string?,
 }
 
+export type LobId = number | string
+
+export type LobWalls = {
+	read MinX: number,
+	read MaxX: number,
+	read MinZ: number,
+	read MaxZ: number,
+	read Round: boolean?,
+}
+
+export type LobFlight = {
+	read GoalX: number,
+	read GoalZ: number,
+	read FloorY: number,
+	read TopY: number,
+	read Gravity: number,
+	read TimeFloor: number,
+}
+
+--- A new lob, or an update to one if it has Caught or Bounce
+export type LobEventData = {
+	read ID: LobId?,
+	read Start: Vector3?,
+	read Goal: Vector3?,
+	read FloorY: number?,
+	read TopY: number?,
+	read PeakHeight: number?,
+	read FlightTime: number?,
+	read StartTime: number?,
+	read Size: number?,
+	read Walls: LobWalls?,
+	read WallBounces: number?,
+	read GroundBounces: number?,
+
+	read Caught: LobId?,
+
+	read Bounce: LobId?,
+	read Pos: Vector3?,
+	read Velocity: Vector3?,
+	read Gravity: number?,
+}
+
 export type PetalEventData = {
 	read ZoneName: string,
 	read GoalPos: Vector3,
@@ -114,6 +156,7 @@ export type FuzzbombData = {
 export type ParticlesState = {
 	Avoid: Types.AvoidMap,
 	Shower: { [Vector3]: ShowerData? },
+	Lob: { [Vector3]: ShowerData? },
 	Bubble: { [number]: BubbleData? },
 	CogSaw: { [CogSawData]: boolean? },
 	Flame: { [Vector3]: FlameData? },
@@ -135,6 +178,7 @@ return function(items: Types.ItemsState)
 
 	--FX
 	items.Shower = {}
+	items.Lob = {}
 	items.Bubble = {}
 	items.CogSaw = {}
 	items.Flame = {}

@@ -68,6 +68,12 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 		UI.Switch("Farm Puffshrooms", "quest_puffs", true),
 		UI.Switch("Farm Petals", "quest_petals", false),
 		UI.Switch("Farm Near Blooms", "quest_near_blooms", false, { Indent = true }),
+		UI.Switch("Catch Lobs", "quest_lobs", true, {
+			Tooltip = "Only while a quest needs them.",
+		}),
+		UI.Switch("Activate Runes", "quest_runes", true, {
+			Tooltip = "Presses runes which are ready and match one of your active hive combos. Never uses Rune Shards.",
+		}),
 		UI.Switch("Do Duped Tokens", "quest_duped_tokens", false),
 		UI.Switch("Do Wind Shrine", "quest_windshrine", false),
 		UI.Switch("Do Memory Match", "quest_memory_match", true),

@@ -28,6 +28,7 @@ const activatables_fns = {
 	NPCs = require(Activatables.NPCs),
 	Shops = require(Activatables.Shops),
 	Toys = require(Activatables.Toys),
+	Runes = if Activatables:FindFirstChild("Runes") then require(Activatables.Runes) else nil,
 }
 
 const Button: Types.ButtonFn = function(kind: string, text: boolean?, ...: unknown): ...unknown
@@ -119,10 +120,10 @@ const function IsMobReady(mob: string): boolean
 end
 
 const function QuestProgress(
-	tasks: index<Types.Quest, "Tasks">,
+	tasks: index<Types.Quest, "Tasks"> | { Types.RBCTask },
 	data: Types.ClientStatCache,
-	start_values: { number },
-	name: string
+	start_values: { number }?,
+	name: string?
 ): { [number]: { number } }
 	return SecureCall(
 		Quests.GetProgression,
@@ -133,6 +134,15 @@ const function QuestProgress(
 		start_values,
 		name
 	)
+end
+
+--- The game only closes the results of a challenge from its own button
+const function CloseRBCPrompt()
+	const gui = ReplicatedStorage.Gui.RoboBearGui
+	const music = ReplicatedStorage.MusicPlayer
+
+	SecureCall((require(gui) :: any).ClosePromptBox, gui)
+	SecureCall((require(music) :: any).SetClientOverrideSong, music, nil)
 end
 
 const function CreateLocalFlyingEntity(
@@ -160,6 +170,20 @@ return {
 	IsPlayerFrozen = IsPlayerFrozen,
 	IsGateOpen = IsGateOpen,
 	IsMobReady = IsMobReady,
+
+	--for runes
+	HasRunes = activatables_fns.Runes ~= nil,
+
+	--for catching lobs
+	LobPath = (if ReplicatedStorage:FindFirstChild("LobPath")
+		then require(ReplicatedStorage.LobPath)
+		else nil) :: Types.LobPath?,
+
+	--for rbc
+	CloseRBCPrompt = CloseRBCPrompt,
+	RBCConstants = require(ReplicatedStorage.RoboBearChallengeConstants) :: Types.RBCConstants,
+	RBCUpgrades = require(ReplicatedStorage.RBCUpgrades) :: Types.RBCUpgrades,
+	BeeTypes = require(ReplicatedStorage.BeeTypes) :: Types.BeeTypes,
 
 	--for rbc mobs
 	LocalAnimation = LocalAnimation,

@@ -124,7 +124,8 @@ const function Start()
 
 					if
 						EnabledTasks[data.Name]
-						and (data.Name == "menus" or not IsPlayerFrozen())
+						--these handle the windows which freeze the player
+						and (data.Name == "menus" or data.Name == "rbc" or not IsPlayerFrozen())
 						and not (data.SkipConditions and should_skip(data.SkipConditions))
 					then
 						-- stylua: ignore start

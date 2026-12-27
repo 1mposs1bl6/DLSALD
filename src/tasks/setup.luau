@@ -8,6 +8,7 @@ require("@s/tasks/tabs/10.config")
 
 -- main
 require("@s/tasks/main/2.menus")
+require("@s/tasks/main/3.rbc")
 require("@s/tasks/main/13.sprouts")
 require("@s/tasks/main/15.passives")
 require("@s/tasks/main/23.toys")
@@ -49,5 +50,6 @@ require("@s/tasks/farm/avoid/31.overlap")
 require("@s/tasks/farm/tokens/32.token")
 require("@s/tasks/farm/particles/33.leaves")
 require("@s/tasks/farm/avoid/34.flower")
+require("@s/tasks/farm/falling/35.lobs")
 
 return true

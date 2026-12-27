@@ -15,6 +15,14 @@ export type Events = {
 	StickerPrinterActivate: (egg_name: string) -> (),
 	PlayerSettingsEvent: (setting: string, value: boolean) -> (),
 
+	RoboBearQuestSelect: (index: number) -> (),
+	RoboBearBeeSelect: (index: number) -> (),
+	RoboBearUpgradeSelect: (index: number) -> (),
+	RoboBearReroll: () -> (),
+	RoboBearRoundStart: () -> (),
+	RoboBearRoundEnd: (quit: boolean) -> (),
+	RoboBearClaimRewards: () -> (),
+
 	-- RemoteFunctions
 	ItemPackageEvent: (action: string, data: EquipData) -> boolean,
 	ConstructHiveCellFromEgg: (

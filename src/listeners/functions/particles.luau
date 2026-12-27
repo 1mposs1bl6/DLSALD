@@ -14,6 +14,9 @@ const StateHooks = require("@s/listeners/state")
 const Hooks = StateHooks.List
 const Items = StateHooks.Items
 
+const StateQuests = require("@s/features/quests").State
+const TrackLob = require("@s/features/lobs").Track
+
 const EnabledTasks = Manager.EnabledTasks
 const CancelTask1 = Manager.CancelTask1
 const CancelTask2 = Manager.CancelTask2
@@ -102,6 +105,16 @@ const function on_event(name: string, t: unknown): ...unknown
 
 		if is_hidden("Showers") then
 			return
+		end
+	elseif name == "Lob" then
+		if StateConfig.quest_lobs and StateQuests.Lobs then
+			--an error here would also stop the game from showing it
+			const ok, has_spot = pcall(TrackLob, t :: Types.LobEventData)
+
+			if ok and has_spot then
+				EnabledTasks.lobs = true
+				CancelTask2("lobs")
+			end
 		end
 	elseif name == "PluckedPetal" then
 		const data = t :: Types.PetalEventData

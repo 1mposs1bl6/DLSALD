@@ -7,6 +7,7 @@ const Player = Services.LocalPlayer
 
 const expire_buckets = {
 	Items.Shower,
+	Items.Lob,
 	Items.CrabCoconut,
 	Items.ComboCoconut,
 	Items.Coconut,
@@ -138,6 +139,9 @@ require("@s/listeners/functions/monsters")
 require("@s/listeners/functions/movement")
 require("@s/listeners/functions/particles")
 require("@s/listeners/functions/tokens")
+
+const ListenRBC = require("@s/listeners/events/rbc")
+ListenRBC()
 
 const CloudsToggle = require("@s/listeners/events/clouds")
 CloudsToggle()

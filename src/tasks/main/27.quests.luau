@@ -14,10 +14,15 @@ const FieldNames = Field.FieldNames
 const Movement = require("@s/movement")
 const GetPath = require("@s/movement/pathfinding").GetPath
 
+const BestField = require("@s/features/best_field")
+const is_safe = BestField.IsSafe
+const get_color = BestField.GetColor
+
 const Quests = require("@s/features/quests")
 const StateQuests = Quests.State
 const QuestNpcs = require("@s/features/quest_npcs")
 const QuestItems = require("@s/features/quest_items")
+const Runes = require("@s/features/runes")
 const Toys = require("@s/features/toys")
 const Materials = require("@s/features/materials").Run
 
@@ -52,6 +57,7 @@ const SUPPORTED: { [string]: boolean? } = {
 	Mob = true,
 	Rage = true,
 	RJ = true,
+	Rune = true,
 	Share = true,
 	Toy = true,
 }
@@ -115,52 +121,14 @@ const function is_priority(quest: Types.QuestData): boolean
 	return StateConfig.quest_xmas_prio and quest.Theme == "Xmas"
 end
 
-const function is_safe(field: string): boolean
-	return not (
-		field == "Stump Field" and IsMobReady("StumpSnail")
-		or field == "Coconut Field" and IsMobReady("CoconutCrab")
-		or field == "Mountain Top Field" and Items.Mondo ~= nil
-	)
-end
-
-const function get_color(field: string): string?
-	return if table.find(Field.ListBlue(), field)
-		then "Blue"
-		elseif table.find(Field.ListRed(), field) then "Red"
-		elseif table.find(Field.ListWhite(), field) then "White"
-		else nil
-end
-
 const function get_color_field(color: string): string?
-	local selected: string?
-	local fields: { string } = {}
-
-	if color == "Blue" then
-		selected = StateConfig.quest_best_blue_field
-		fields = Field.ListBlue()
-	elseif color == "Red" then
-		selected = StateConfig.quest_best_red_field
-		fields = Field.ListRed()
-	elseif color == "White" then
-		selected = StateConfig.quest_best_white_field
-		fields = Field.ListWhite()
-	else
-		return nil
-	end
-
-	if selected and FieldNames[selected] and is_safe(selected) then
-		return selected
-	elseif table.find(fields, StateConfig.field) and is_safe(StateConfig.field) then
-		return StateConfig.field
-	end
-
-	--sorted by bee requirement so the last ones are the best
-	for i = #fields, 1, -1 do
-		if is_safe(fields[i]) then
-			return fields[i]
-		end
-	end
-	return nil
+	return BestField.GetByColor(
+		color,
+		if color == "Blue"
+			then StateConfig.quest_best_blue_field
+			elseif color == "Red" then StateConfig.quest_best_red_field
+			else StateConfig.quest_best_white_field
+	)
 end
 
 --- Fields which currently have a bloom with this petal
@@ -422,6 +390,8 @@ const function do_action(quest: Types.QuestData): boolean?
 		return QuestItems.RoyalJelly(quest)
 	elseif quest.Type == "Toy" then
 		return if quest.Toy then do_toy(quest.Toy, quest.Title) else nil
+	elseif quest.Type == "Rune" then
+		return Runes.Activate(quest.Title)
 	elseif quest.Type == "Match" then
 		for _, name in MEMORY_MATCHES do
 			const result = do_toy(name, quest.Title)

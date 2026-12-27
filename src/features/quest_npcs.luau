@@ -153,6 +153,38 @@ const function can_give_present(npc_data: any, data: Types.ClientStatCache): boo
 	return false
 end
 
+--- True if talking to the npc opens a finished quest which takes stickers before anything else
+const function WouldTakeStickers(name: string, data: Types.ClientStatCache): boolean
+	const npc_data: any = Remotes.NPCData[name]
+	if not npc_data then
+		return false
+	end
+
+	const names: { string } = {}
+	for _, event in npc_data.Events do
+		if event.Type == "Single Quest" then
+			table.insert(names, event.Quest)
+		end
+	end
+
+	for _, event in npc_data.OverrideEvents do
+		if
+			event.Type == "Single Quest"
+			and not (event.StartReqs and not CheckReqs(data, event.StartReqs))
+			and not (event.FinishReqs and CheckReqs(data, event.FinishReqs))
+		then
+			table.insert(names, event.Quest)
+		end
+	end
+
+	for _, quest_name in names do
+		if get_phase(quest_name, data) == "Finish" and takes_items(Remotes.QuestData[quest_name], data) then
+			return true
+		end
+	end
+	return false
+end
+
 const function notify_manual(name: string, quest: Types.Quest, data: Types.ClientStatCache)
 	if notified[quest.Name] then
 		return
@@ -382,4 +414,5 @@ end
 return {
 	FindJob = FindJob,
 	Talk = Talk,
+	WouldTakeStickers = WouldTakeStickers,
 }

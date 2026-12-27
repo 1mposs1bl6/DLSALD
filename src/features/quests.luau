@@ -39,6 +39,8 @@ export type StateQuests = {
 	Priority: { QuestData },
 	Planters: { QuestData },
 	Puffshrooms: { QuestData },
+	--- True while a quest needs lobs to be caught
+	Lobs: boolean,
 	--- Active tasks which are switched off or can't be automated
 	Manual: { ManualQuest },
 }
@@ -48,6 +50,7 @@ const StateQuests: StateQuests = {
 	Priority = {},
 	Planters = {},
 	Puffshrooms = {},
+	Lobs = false,
 	Manual = {},
 }
 
@@ -77,6 +80,21 @@ const PASSIVE_TOKENS: { [string]: boolean? } = {
 const function get_token_field(tag: string?): string?
 	const field = if tag then string.match(tag, "^In (.+)$") or string.match(tag, "^Honey In (.+)$") else nil
 	return if field and FieldNames[field] then field else nil
+end
+
+--- For tags like "Lob", "Red Bomb Lob" and "Honey Gift+ Lob"
+const function wants_lobs(task_info: any): boolean
+	const tag, tags = task_info.Tag, task_info.Tags
+
+	if type(tags) == "table" then
+		for _, v in tags do
+			if string.sub(v, -4) ~= " Lob" then
+				return false
+			end
+		end
+		return #tags > 0
+	end
+	return tag == "Lob" or tag == "BubblegumGrenadeLobsCaught"
 end
 
 const function npc_enabled(npc: string, repeatable: boolean, theme: string?)
@@ -118,6 +136,8 @@ const function get_quest_type(task_info: Types.QuestTask): string?
 		else
 			return if StateConfig.quest_mobs then "Mob" else nil
 		end
+	elseif StateConfig.quest_lobs and wants_lobs(task_info) then
+		return "Lob"
 	elseif task_info.Type == "Collect Tokens" then
 		if StateConfig.quest_duped_tokens and task_info.Tag == "Duped Ability" then
 			return "Duped"
@@ -155,6 +175,13 @@ const function get_quest_type(task_info: Types.QuestTask): string?
 		const tag = task_info.Tag
 		if StateConfig.quest_near_blooms and type(tag) == "table" and tag[1] == "Petals" and tag[2] == "Caught" then
 			return "Blooms"
+		elseif
+			StateConfig.quest_runes
+			and type(tag) == "table"
+			and tag[1] == "RuneAnomalies"
+			and tag[2] == "Activated"
+		then
+			return "Rune"
 		end
 	elseif task_info.Type == "Use Items" then
 		if task_info.Item == "RoyalJelly" then
@@ -182,6 +209,7 @@ const function Refresh()
 	const planters, puffshrooms = StateQuests.Planters, StateQuests.Puffshrooms
 	const manual = StateQuests.Manual
 
+	StateQuests.Lobs = false
 	table.clear(manual)
 	table.clear(list)
 	table.clear(priority)
@@ -310,6 +338,11 @@ const function Refresh()
 						end
 
 						table.insert(list, quest)
+					elseif quest_type == "Lob" then
+						StateQuests.Lobs = true
+						quest.NPC = quest_data.NPC
+						quest.Type2 = "Any"
+						table.insert(list, quest)
 					elseif quest_type == "Duped" then
 						const field = Items.CorruptedField
 						if not field then
@@ -363,7 +396,7 @@ const function Refresh()
 					elseif quest_type == "Puffshrooms" then
 						quest.Field = task_info.Zone
 						table.insert(puffshrooms, quest)
-					elseif quest_type == "Ant" or quest_type == "Rage" or quest_type == "Match" then
+					elseif quest_type == "Ant" or quest_type == "Rage" or quest_type == "Match" or quest_type == "Rune" then
 						table.insert(priority, quest)
 					elseif quest_type == "Mob" then
 						quest.MonsterType = task_info.MonsterType

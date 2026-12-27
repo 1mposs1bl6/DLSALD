@@ -26,28 +26,16 @@ const STALL_COOLDOWN = 15
 local next_dialog, next_match = 0, 0
 
 --- `prefer`: picks the option containing this text when it's available
-const function DoDialog(prefer: string?): boolean
-	const rbc = false --todo rbc:  quests.rbc and os.clock() - quests.rbc < 0.1
-	local cancel = not rbc
-	local first = rbc
-
+--- The second result is true if that option was picked
+const function DoDialog(prefer: string?): (boolean, boolean)
+	local picked = false
 	local last_text = Dialog.TextBox.Text
 	local last_options = Options.Visible
 	local last_change = os.clock()
 
-	--[[ if
-		rbc
-		and not string.find(Dialog.TextBox.Text, "BEEP", 1, true)
-		and not string.find(Dialog.TextBox.Text, "Welcome User", 1, true)
-	then
-		window.ToggleSwitch(tabs.rbc.enabled, false)
-		cancel = true
-		first = nil
-	end ]]
-
 	while Dialog.Visible and RunService.Heartbeat:Wait() do
 		if Context.Cancelled then
-			return false
+			return false, picked
 		end
 
 		const text = Dialog.TextBox.Text
@@ -60,7 +48,7 @@ const function DoDialog(prefer: string?): boolean
 		elseif os.clock() - last_change >= DIALOG_STALL_TIMEOUT then
 			const console = assert(State.Console)
 			console.Warn("NPC dialog stalled")
-			return false
+			return false, picked
 		end
 
 		if Options.Visible then
@@ -79,7 +67,8 @@ const function DoDialog(prefer: string?): boolean
 
 			if preferred then
 				option = preferred
-			elseif cancel then
+				picked = true
+			else
 				for _, v in Options:GetChildren() do
 					if v:IsA("TextButton") and v.Visible and string.find(v.Text, "Cancel", 1, true) then
 						found_cancel = true
@@ -87,11 +76,9 @@ const function DoDialog(prefer: string?): boolean
 						break
 					end
 				end
-			elseif first and string.find(option.Text, "Present", 1, true) and Options.Option2.Visible then
-				option = Options.Option2
 			end
 
-			if not first and not found_cancel and not preferred then
+			if not found_cancel and not preferred then
 				const new_option = if Options.Option3.Visible
 					then Options.Option3
 					elseif Options.Option2.Visible then Options.Option2
@@ -120,7 +107,7 @@ const function DoDialog(prefer: string?): boolean
 		end
 	end
 
-	return true
+	return true, picked
 end
 
 Manager.Add("menus", function(context)

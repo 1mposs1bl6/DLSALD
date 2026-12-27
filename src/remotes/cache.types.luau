@@ -1,3 +1,5 @@
+const Types = require("@s/types")
+
 export type CacheNumberMap = { [string]: number? }
 export type CacheNumberMaps = { [string]: CacheNumberMap? }
 
@@ -37,6 +39,7 @@ export type ClientStatCache = {
 	Honeycomb: HoneycombData?,
 	MonsterTimes: CacheNumberMap,
 	PlayerActiveTimes: CacheNumberMap,
+	RoboChallenges: { ActiveChallenge: Types.RBCChallenge? }?,
 	Quests: {
 		Active: { { Name: string, StartValues: { number } } },
 		Completed: { string },
