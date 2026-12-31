@@ -83,14 +83,17 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 	}),
 
 	UI.Folder("Windy Bee", {
-		UI.Label("This is not done yet"),
 		UI.Switch("Auto Kill Windy Bee", "windy", false),
 		UI.Slider("Min Level", "windy_min", 1, 25, 1),
 		UI.Slider("Max Level", "windy_max", 1, 25, 25),
-		UI.Switch("Stop Farming Degraded Loot", "windy_degrade", false),
-		UI.Slider("Max Daily Kills", "windy_max_kills", 1, 20, 5),
-		UI.Switch("Auto Donate Cloud Vials", "vials_donate", false, { Tooltip = "Auto toys also needs to be enabled" }),
-		UI.Slider("Min Amount To Donate", "vials_min", 1, 10, 5),
+		UI.Switch("Stop Farming Degraded Loot", "windy_degrade", false, {
+			Tooltip = "Stops after the max daily kills until the next day (6:00 UTC)",
+		}),
+		UI.Slider("Max Daily Kills", "windy_max_kills", 1, 20, 5, { ShowIf = { Id = "windy_degrade" }, Indent = true }),
+		UI.Switch("Auto Donate Cloud Vials", "vials_donate", false, {
+			Tooltip = "Donates the amount below to the Wind Shrine once you have that many. Auto toys also needs to be enabled",
+		}),
+		UI.Slider("Amount To Donate", "vials_min", 1, 10, 5, { ShowIf = { Id = "vials_donate" }, Indent = true }),
 	}, { Right = true }),
 
 	UI.Folder("Coconut Crab", {

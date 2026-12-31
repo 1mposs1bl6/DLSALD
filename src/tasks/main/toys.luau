@@ -78,7 +78,9 @@ const function get_ready(data: Types.ClientStatCache, wealth_only: boolean?): ({
 	const configs = if wealth_only then wealth_config else toy_configs
 
 	for name, config_key in configs do
-		if not Config.Values[config_key] then
+		--Cloud Vials can be donated without turning on the other items
+		const vials = name == "Wind Shrine" and StateConfig.vials_donate
+		if not Config.Values[config_key] and not vials then
 			continue
 		end
 
@@ -244,6 +246,8 @@ end
 
 Config.OnChange("printer_eggs", refresh)
 Config.OnChange("windshrine_amount", refresh)
+Config.OnChange("vials_donate", refresh)
+Config.OnChange("vials_min", refresh)
 
 Config.OnChange("windshrine_item", function(value, _, loaded)
 	if not loaded and not WindShrine.FindItem() then

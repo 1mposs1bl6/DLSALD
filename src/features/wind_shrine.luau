@@ -36,27 +36,45 @@ const function time_left(data: Types.ClientStatCache): number
 	return if last then math.max(3600 - (workspace:GetServerTimeNow() - last), 0) else 0
 end
 
+--- What to donate next. Cloud Vials go first once there are enough of them
+const function get_offer(data: Types.ClientStatCache): (string?, string?, number)
+	if StateConfig.vials_donate then
+		const amount = math.floor(StateConfig.vials_min)
+		if (data.Eggs.CloudVial or 0) >= amount then
+			return "CloudVial", "Cloud Vial", amount
+		end
+	end
+
+	if StateConfig.windshrine then
+		const item, display_name = FindItem()
+		const amount = math.floor(StateConfig.windshrine_amount)
+
+		if item and amount >= 1 and (data.Eggs[item] or 0) >= amount then
+			return item, display_name, amount
+		end
+	end
+
+	return nil, nil, 0
+end
+
 const function GetCooldown(data: Types.ClientStatCache): number
 	const remaining = time_left(data)
 	if remaining > 0 then
 		return remaining
 	end
-
-	const item = FindItem()
-	const amount = math.floor(StateConfig.windshrine_amount)
-
-	const can_donate = item and amount >= 1 and (data.Eggs[item] or 0) >= amount
-	return if can_donate then 0 else 30
+	return if get_offer(data) then 0 else 30
 end
 
 const function Donate(): boolean
-	const item, display_name = FindItem()
-	const amount = math.floor(StateConfig.windshrine_amount)
+	const item, display_name, amount = get_offer(Remotes.Cache())
+	if not item then
+		return false
+	end
 
 	const console = assert(State.Console)
 	console.Status(nil, `Donating {amount}x {display_name} to Wind Shrine`)
 
-	Remotes.Event.WindShrineDonation(assert(item), amount)
+	Remotes.Event.WindShrineDonation(item, amount)
 	Remotes.Event.WindShrineTrigger()
 
 	return WaitWhile(function()

@@ -11,6 +11,7 @@ const EnabledTasks = Manager.EnabledTasks
 const Player = require("@s/services").LocalPlayer
 const Listeners = require("@s/core/listeners")
 const FindField = require("@s/movement/field").Find
+const RefreshWindy = require("@s/features/windy").Refresh
 
 const Mobs = Items.Mob
 const tracked_bosses: { [Instance]: BossKey? } = {}
@@ -84,6 +85,10 @@ const function added(instance: Instance)
 	const bucket = find_bucket(name)
 	if bucket then
 		bucket[instance] = true
+
+		if bucket == Items.WindyMob and instance:WaitForChild("HumanoidRootPart", 2) and instance.Parent then
+			RefreshWindy()
+		end
 		return
 	end
 
