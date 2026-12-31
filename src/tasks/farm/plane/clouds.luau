@@ -62,6 +62,6 @@ Manager.Add("clouds", function(context)
 		nearestd = distance
 	end
 
-	return if nearest and id then FarmParticle(nearest, 8, Bucket, id, nil, nil, true, true) else true
+	return if nearest and id then FarmParticle(nearest, 8, Bucket, id, nil, true, true) else true
 end, { "NoFarm" })
 return nil

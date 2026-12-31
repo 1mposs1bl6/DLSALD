@@ -537,4 +537,5 @@ return {
 	GetRoute = GetRoute,
 	Glide = Glide,
 	GlideOnly = GlideOnly,
+	Toggle = toggle_glider,
 }

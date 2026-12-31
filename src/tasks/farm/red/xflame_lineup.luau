@@ -7,9 +7,8 @@ const Bucket = Items.Precise
 const StateConfig = require("@s/core/config").State
 const Hit = require("@s/tasks/farm/utils/hit")
 
-const FarmParticle = require("@s/movement").FarmParticle
+const StandOn = require("@s/features/precise").StandOn
 const GetBuffInfo = require("@s/remotes").GetBuffInfo
-const WaitWhile = require("@s/services").WaitWhile
 
 Manager.Add("xflame_lineup", function(context)
 	const field = State.FieldName
@@ -51,8 +50,7 @@ Manager.Add("xflame_lineup", function(context)
 	const speed = State.Humanoid.WalkSpeed
 	const start_pos = State.Root.Position
 
-	local id
-	local nearest, nearestd
+	local id, nearestd
 
 	for i, instance in Bucket do
 		if instance.Field ~= field then
@@ -66,7 +64,7 @@ Manager.Add("xflame_lineup", function(context)
 
 		const travel = Vector3.new(pos.X - start_pos.X, 0, pos.Z - start_pos.Z).Magnitude
 
-		if instance.End - os.clock() - 0.5 < travel / speed then
+		if instance.Shot - os.clock() - 0.15 < travel / speed then
 			continue
 		end
 
@@ -79,18 +77,12 @@ Manager.Add("xflame_lineup", function(context)
 		end
 
 		id = i
-		nearest = pos
 		nearestd = distance
 	end
 
-	if not nearest or not FarmParticle(nearest, 6, Bucket, id, nil, true) then
-		return true
+	if id then
+		StandOn(context, id, math.huge)
 	end
-
-	WaitWhile(function()
-		return not context.Cancelled and not context.Cancelled2 and id ~= nil and Bucket[id] ~= nil
-	end, 4)
-
 	return true
 end, { "Avoid", "NoFarm", "Range", "Origin" })
 return nil

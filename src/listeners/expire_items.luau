@@ -31,8 +31,6 @@ Tasks.Add("items", function()
 	const fields = Items.Field
 
 	const precise = Items.Precise
-	const precise_group = Items.PreciseGroup
-	const precise_collected = Items.PreciseCollected
 
 	const flames = Items.Flame
 	const cog_saws = Items.CogSaw
@@ -75,8 +73,6 @@ Tasks.Add("items", function()
 
 			if remaining <= 0 then
 				precise[id] = nil
-				precise_group[id] = nil
-				precise_collected[id] = nil
 			else
 				nextwake = min(nextwake, remaining)
 			end

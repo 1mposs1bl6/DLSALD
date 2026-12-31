@@ -11,6 +11,7 @@ return {
 		"rare",
 		"boosters",
 		"mondo",
+		"stickbug",
 		"vicious",
 		"windy",
 		"anomalies",

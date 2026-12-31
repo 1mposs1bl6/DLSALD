@@ -68,9 +68,8 @@ export type Context = {
 	LootTreats: boolean?,
 
 	Precise: {
-		ID: number,
-		Action: string,
-		Pos: Vector3,
+		read Action: "Set" | "Mark",
+		read ID: number?,
 	}?,
 
 	X: number?,

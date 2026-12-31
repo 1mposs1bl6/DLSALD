@@ -20,6 +20,7 @@ require("@s/tasks/main/king_beetle")
 require("@s/tasks/main/rare")
 require("@s/tasks/main/boosters")
 require("@s/tasks/main/mondo")
+require("@s/tasks/main/stickbug")
 require("@s/tasks/main/vicious")
 require("@s/tasks/main/windy")
 require("@s/tasks/main/anomalies")
@@ -102,6 +103,7 @@ export type TaskName =
 	| "rare"
 	| "boosters"
 	| "mondo"
+	| "stickbug"
 	| "vicious"
 	| "windy"
 	| "anomalies"

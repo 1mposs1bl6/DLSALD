@@ -135,14 +135,21 @@ export type TargetEventData = {
 	read ID: number,
 	read FEID: number,
 	read Mark: boolean?,
+	--- First ID of a finished set
+	read BeamID: number?,
 }
 
 export type TargetData = {
 	read Field: string,
 	read Position: Vector3,
 	read End: number,
+	--- It has to be activated before this
+	read Shot: number,
 	read Mark: boolean?,
+	--- Confirmed by the server
 	Touched: boolean?,
+	--- Last time we were on it
+	Stepped: number?,
 }
 
 export type FlameEventData = {
@@ -184,8 +191,6 @@ export type ParticlesState = {
 	Coconut: { [Vector3]: CoconutData? },
 
 	Precise: { [number]: TargetData? },
-	PreciseGroup: { [number]: number? },
-	PreciseCollected: { [number | Instance | Vector3]: boolean? },
 
 	Guiding: { [Instance]: GuidingStarData? },
 	Fuzzbomb: { [Instance]: FuzzbombData? },
@@ -206,8 +211,6 @@ return function(items: Types.ItemsState)
 	items.Coconut = {}
 
 	items.Precise = {}
-	items.PreciseGroup = {}
-	items.PreciseCollected = {}
 
 	--Events
 	items.Guiding = {}

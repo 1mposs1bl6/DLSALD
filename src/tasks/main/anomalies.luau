@@ -14,6 +14,7 @@ const GetBagPercentage = require("@s/features/instant_convert").GetBagPercentage
 
 const Farm = require("@s/tasks").Farm
 const CollectLoot = require("@s/features/collect_loot")
+const ClampToField = require("@s/features/clamp_to_field")
 const Runes = require("@s/features/runes")
 
 const Anomalies = require("@s/features/anomalies")
@@ -58,24 +59,10 @@ const function create_options(): Types.Context
 	}
 end
 
---- Brambles start at the edge, where there are no flowers on the other side
-const function clamp_to_field(pos: Vector3): Vector3
-	const center, size = State.FieldPosition, State.FieldSize
-	if not center or not size then
-		return pos
-	end
-
-	const x, z = size.X / 2, size.Z / 2
-	return Vector3.new(
-		math.clamp(pos.X, center.X - x, center.X + x),
-		center.Y,
-		math.clamp(pos.Z, center.Z - z, center.Z + z)
-	)
-end
-
 --- Collects pollen near `pos`, or anywhere in the field without it
 const function farm_at(options: Types.Context, pos: Vector3?)
-	options.Origin = if pos then clamp_to_field(pos) else nil
+	--Brambles start at the edge, where there are no flowers on the other side
+	options.Origin = if pos then ClampToField(pos) else nil
 	options.Range = if pos then FARM_RANGE else nil
 	options.SkipConvert = GetBagPercentage() < FULL_BAG
 	Farm(options)

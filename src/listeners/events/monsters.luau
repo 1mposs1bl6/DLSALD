@@ -12,6 +12,7 @@ const Player = require("@s/services").LocalPlayer
 const Listeners = require("@s/core/listeners")
 const FindField = require("@s/movement/field").Find
 const RefreshWindy = require("@s/features/windy").Refresh
+const RefreshStickBug = require("@s/features/stickbug").Refresh
 
 const Mobs = Items.Mob
 const tracked_bosses: { [Instance]: BossKey? } = {}
@@ -88,6 +89,8 @@ const function added(instance: Instance)
 
 		if bucket == Items.WindyMob and instance:WaitForChild("HumanoidRootPart", 2) and instance.Parent then
 			RefreshWindy()
+		elseif bucket == Items.StickBug then
+			RefreshStickBug()
 		end
 		return
 	end

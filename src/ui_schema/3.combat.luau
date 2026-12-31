@@ -116,6 +116,33 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 		}),
 	}, { Right = true }),
 
+	UI.Folder("Stick Bug", {
+		UI.Switch("Auto Stick Bug Challenge", "stickbug", false, {
+			Tooltip = "Follows Stick Bug through the fields until the 10 minutes are over.",
+		}),
+		UI.Switch("Start With The Free Entry", "stickbug_free", true, {
+			ShowIf = { Id = "stickbug" },
+			Indent = true,
+			Tooltip = "Every 36 hours. Flies up to him with the Red Cannon, so you need 25 discovered bees and a Glider or Parachute equipped. Also accepts his quest if he has one, the game doesn't let you skip it.",
+		}),
+		UI.Switch("Pay 50 Tickets", "stickbug_tickets", false, {
+			ShowIf = { Id = "stickbug" },
+			Indent = true,
+			Tooltip = "Only while the free entry is on cooldown.",
+		}),
+		UI.Slider("Max Paid Entries Per Day", "stickbug_max_paid", 1, 10, 1, {
+			ShowIf = { Id = "stickbug_tickets" },
+			Indent = true,
+		}),
+		UI.Switch("Join Challenges From Others", "stickbug_join", true, { ShowIf = { Id = "stickbug" }, Indent = true }),
+		UI.Slider("Distance From Stick Bug", "stickbug_distance", 0, 40, 20),
+		UI.Switch("Collect Loot After Each Level", "stickbug_loot", true),
+		UI.Switch("Destroy Defense Totems", "stickbug_totems", true),
+		UI.Switch("Convert When Bag Is Full", "stickbug_convert", true, {
+			Tooltip = "You can't get him out of hiding with a full bag, but you miss some time in the fight.",
+		}),
+	}, { Right = true }),
+
 	UI.Folder("Coconut Crab", {
 		UI.Switch("Auto Kill Coconut Crab", "crab", false),
 		UI.Switch("Auto Oil", "crab_oil", false),

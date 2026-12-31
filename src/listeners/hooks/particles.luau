@@ -1,7 +1,9 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
 const StateConfig = require("@s/core/config").State
-const Player = require("@s/services").LocalPlayer
+const Services = require("@s/services")
+const ReplicatedStorage = Services.ReplicatedStorage
+const Player = Services.LocalPlayer
 
 const State = require("@s/state")
 const Context = State.Context
@@ -16,6 +18,7 @@ const Items = StateHooks.Items
 
 const Puffshrooms = require("@s/features/puffshrooms")
 const TrackLob = require("@s/features/lobs").Track
+const PreciseSets = require("@s/features/precise")
 
 const EnabledTasks = Manager.EnabledTasks
 const CancelTask1 = Manager.CancelTask1
@@ -31,10 +34,10 @@ const ComboCoconuts = Items.ComboCoconut
 const Coconuts = Items.Coconut
 
 const Precise = Items.Precise
-const PreciseGroup = Items.PreciseGroup
 
 const Fields = Items.Field
 const server_time = workspace.ServerTime
+const target_duration = ReplicatedStorage.Config.TargetPracticeBeamDur.Value
 const clock = os.clock
 
 const Events = require("@s/remotes").Events
@@ -230,6 +233,11 @@ const function on_event(name: string, t: unknown): ...unknown
 		end
 	elseif name == "PrecisionPopUp" then
 		const data = t :: Types.TargetEventData
+		const first_id = data.BeamID
+
+		if first_id and Precise[first_id] then
+			PreciseSets.Finish(first_id)
+		end
 
 		if data.Player ~= Player or is_hidden("Precise Targets") then
 			return
@@ -252,20 +260,16 @@ const function on_event(name: string, t: unknown): ...unknown
 				local field = FindField(pos)
 
 				if field then
-					local id = data.ID
-					PreciseGroup[id] = data.FEID
-
-					Precise[id] = {
-						Field = field,
-						Position = pos,
-						End = clock() + 2.5,
-						Mark = data.Mark,
-					}
+					const complete = PreciseSets.Add(data, field, target_duration)
 
 					EnabledTasks.precise = true
 					EnabledTasks.precise_avoid = true
 					EnabledTasks.precise_maintain = true
-					CancelTask2("precise_avoid")
+
+					--finish the set we're walking over first
+					if complete and not PreciseSets.Status.Walking then
+						CancelTask2("precise_avoid")
+					end
 				end
 			end
 

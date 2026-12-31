@@ -4,6 +4,7 @@ const State = require("@s/state")
 const Items = require("@s/listeners/state").Items
 const Bucket = Items.Flame
 
+const Precise = require("@s/features/precise")
 const GetField = require("@s/listeners/get_item_field")
 const CheckRange = require("@s/tasks/farm/utils/check_range")
 const Hit = require("@s/tasks/farm/utils/hit")
@@ -36,47 +37,10 @@ Manager.Add("xflame", function(context)
 	if maintain then
 		-- Farm Precise Targets
 		if Manager.EnabledTasks.precise then
-			const bucket = Items.Precise
-			const collected = Items.PreciseCollected
-
-			if not next(bucket) then
-				Manager.EnabledTasks.precise_avoid = nil
-				Manager.EnabledTasks.precise_maintain = nil
-				Manager.EnabledTasks.precise = nil
-			else
-				const speed = State.Humanoid.WalkSpeed
-				const start_pos = State.Root.Position
-
-				local id
-				local nearest, nearestd
-
-				for i, instance in bucket do
-					if instance.Touched or instance.Field ~= field or collected[i] then
-						continue
-					end
-
-					const pos = instance.Position
-					const dx = pos.X - start_pos.X
-					const dz = pos.Z - start_pos.Z
-					const distance = dx * dx + dz * dz
-
-					if instance.End - os.clock() - 0.5 < math.sqrt(distance) / speed then
-						continue
-					end
-
-					if nearestd and distance >= nearestd or context.Avoid and Hit(context.Avoid, start_pos, pos) then
-						continue
-					end
-
-					id = i
-					nearest = pos
-					nearestd = distance
-				end
-
-				if nearest then
-					FarmParticle(nearest, 6, bucket, id, nil, true)
-					return false
-				end
+			const set = Precise.FindSet(context, field)
+			if set then
+				Precise.WalkSet(context, set, field)
+				return false
 			end
 		end
 

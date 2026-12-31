@@ -171,7 +171,6 @@ const function FarmParticle<K, V>(
 	bucket: ({ [K]: V? } | Types.TokenBucket)?,
 	id: K?,
 	remove: boolean?,
-	collect: boolean?,
 	moving: boolean?,
 	cloud: boolean?
 ): boolean
@@ -213,9 +212,7 @@ const function FarmParticle<K, V>(
 					continue
 				end
 			else
-				if collect and id then
-					Items.PreciseCollected[id] = true
-				elseif remove and bucket and id then
+				if remove and bucket and id then
 					bucket[id] = nil
 				end
 
