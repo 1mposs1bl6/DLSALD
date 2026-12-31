@@ -1,9 +1,7 @@
 const State = require("@s/state")
 const Context = State.Context
 
-const Services = require("@s/services")
-const RunService = Services.RunService
-const WaitWhile = Services.WaitWhile
+const WaitWhile = require("@s/services").WaitWhile
 
 const Walk = require("@s/movement/walk")
 const HorizontalDistanceSquared = Walk.HorizontalDistanceSquared
@@ -148,39 +146,10 @@ const function get_next(shoots: { BambooShoot }, from: Vector3, reach: number): 
 	return best
 end
 
---- Jumps and steers in the air until we land. Returns false if it was cancelled
 const function jump_to(goal: Vector3): boolean
-	const character, humanoid, root = State.Character, State.Humanoid, State.Root
-	const start = os.clock()
-	local jumped = false
-
-	while os.clock() - start < JUMP_TIME do
-		RunService.PreRender:Wait()
-		if Walk.Stopped(humanoid) then
-			return false
-		end
-
-		const elapsed = os.clock() - start
-		if not jumped then
-			--shoots squash down for a moment before they launch us
-			jumped = root.AssemblyLinearVelocity.Y > 15 or elapsed > 0.5
-			if not jumped then
-				Walk.Jump()
-			end
-		elseif elapsed > 0.6 and not Walk.InAir(character, humanoid) then
-			break
-		end
-
-		const pos = root.Position
-		const offset = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)
-		const distance = offset.Magnitude
-
-		--slow down close to it, otherwise we'd fly past
-		const speed = math.min(1, distance / math.max(1, humanoid.WalkSpeed * 0.2))
-		humanoid:Move(if distance > 0.5 then offset.Unit * speed else Vector3.zero, false)
-	end
-
-	return true
+	return Walk.JumpTo(function()
+		return goal
+	end, JUMP_TIME)
 end
 
 --- Jumps up the grown shoots to the item at the top. Returns false if it couldn't get it

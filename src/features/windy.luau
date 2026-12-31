@@ -3,6 +3,7 @@ const StateConfig = require("@s/core/config").State
 
 const Manager = require("@s/core/manager")
 const EnabledTasks = Manager.EnabledTasks
+const Flight = require("@s/features/windy_flight")
 
 const Services = require("@s/services")
 const HttpService = Services.HttpService
@@ -26,6 +27,8 @@ export type WindyTarget = {
 	read Level: number,
 	--- She's in a field but there's nothing to attack yet
 	read Hidden: boolean,
+	--- She isn't there yet, `Field` is where she's going to
+	read Flying: boolean,
 }
 
 const Kills = { Day = 0, Amount = 0 }
@@ -35,6 +38,20 @@ local last_level: number?
 
 --field where she never came out of hiding, skipped until she moves or a fight starts
 local ignored_field: string?
+
+const TRACK_TIME = 0.1
+
+--she can be gone for a moment between two levels
+const GONE_TIME = 15
+
+local last_track = 0
+local last_seen = 0
+local tracked_field: string?
+
+const Walking = {
+	--- Field the task is walking to right now
+	Field = nil :: string?,
+}
 
 const function get_day(): number
 	return math.floor((workspace:GetServerTimeNow() - DAY_OFFSET) / DAY)
@@ -117,23 +134,29 @@ const function Exists(): boolean
 	return next(Bucket) ~= nil or get_hidden() ~= nil
 end
 
---- Returns nil if she isn't somewhere we want to fight her
-const function Find(): WindyTarget?
-	local part: BasePart?
-	local level: number
-	local hidden = false
+--- Returns her part, level (nil if she's hidden)
+const function get_bee(): (BasePart?, number?)
+	const instance, level = get_monster()
+	if not instance then
+		return get_hidden(), nil
+	end
 
-	const instance, instance_level = get_monster()
-	if instance then
-		const root = instance:FindFirstChild("HumanoidRootPart")
-		part = if root and root:IsA("BasePart") then root else nil
-		level = instance_level
+	const root = instance:FindFirstChild("HumanoidRootPart")
+	return if root and root:IsA("BasePart") then root else nil, level
+end
+
+--- Returns nil if she isn't somewhere we want to fight her and isn't flying there
+const function Find(): WindyTarget?
+	local level: number
+
+	const part, monster_level = get_bee()
+	const hidden = monster_level == nil
+
+	if monster_level then
+		level = monster_level
 		last_level = level
 		ignored_field = nil
 	else
-		part = get_hidden()
-		hidden = true
-
 		if not part then
 			last_level = nil
 			ignored_field = nil
@@ -145,8 +168,15 @@ const function Find(): WindyTarget?
 		return nil
 	end
 
-	const field = Field.Find(part.Position)
-	if not field or not FieldAvailable(field) or hidden and field == ignored_field then
+	const flying = Flight.State.Flying
+	const field = if flying then Flight.State.Next else Field.Find(part.Position)
+
+	if
+		not field
+		or flying and not Field.FieldNames[field]
+		or not FieldAvailable(field)
+		or hidden and field == ignored_field
+	then
 		return nil
 	end
 	ignored_field = nil
@@ -156,6 +186,7 @@ const function Find(): WindyTarget?
 		Field = field,
 		Level = level,
 		Hidden = hidden,
+		Flying = flying,
 	}
 end
 
@@ -176,7 +207,43 @@ const function Refresh()
 	end
 end
 
+--- Follows where she is or where she's flying to
+const function Track()
+	const now = os.clock()
+	if now - last_track < TRACK_TIME then
+		return
+	end
+	last_track = now
+
+	const part, monster_level = get_bee()
+	Flight.Update(if part then part.Position else nil, monster_level ~= nil)
+
+	if part then
+		last_seen = now
+	elseif now - last_seen > GONE_TIME then
+		Flight.State.Home = nil
+	end
+
+	const target = Find()
+	const field = if target then target.Field else nil
+	if field == tracked_field then
+		return
+	end
+	tracked_field = field
+
+	if field then
+		Refresh()
+
+		--we guessed wrong or she moved on, the task starts again and goes to the right field
+		const t1 = State.Task1
+		if t1 and t1.Name == "windy" and Walking.Field and Walking.Field ~= field then
+			State.Context.Cancelled = true
+		end
+	end
+end
+
 return {
+	Walking = Walking,
 	Kills = Kills,
 	KillsToday = KillsToday,
 	AddKills = AddKills,
@@ -186,4 +253,5 @@ return {
 	Find = Find,
 	Ignore = Ignore,
 	Refresh = Refresh,
+	Track = Track,
 }

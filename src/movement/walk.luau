@@ -70,6 +70,47 @@ const function MoveTowardFor(humanoid: Humanoid, root: BasePart, target: Vector3
 	return false
 end
 
+--- Jumps and steers to the goal in the air until we land or there's no goal anymore.
+--- Returns false if it was cancelled
+const function JumpTo(get_goal: () -> Vector3?, max_time: number): boolean
+	const character, humanoid, root = State.Character, State.Humanoid, State.Root
+	const start = os.clock()
+	local jumped = false
+
+	while os.clock() - start < max_time do
+		PreRender:Wait()
+		if Stopped(humanoid) then
+			return false
+		end
+
+		const goal = get_goal()
+		if not goal then
+			break
+		end
+
+		const elapsed = os.clock() - start
+		if not jumped then
+			--bamboo shoots squash down for a moment before they launch us
+			jumped = root.AssemblyLinearVelocity.Y > 15 or elapsed > 0.5
+			if not jumped then
+				Jump()
+			end
+		elseif elapsed > 0.6 and not InAir(character, humanoid) then
+			break
+		end
+
+		const pos = root.Position
+		const offset = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)
+		const distance = offset.Magnitude
+
+		--slow down close to it, otherwise we'd fly past
+		const speed = math.min(1, distance / math.max(1, humanoid.WalkSpeed * 0.2))
+		humanoid:Move(if distance > 0.5 then offset.Unit * speed else Vector3.zero, false)
+	end
+
+	return true
+end
+
 -- At a low frame rate 0.1 seconds is one or two frames, too few to call the character stuck.
 const STUCK_FRAMES = 6
 
@@ -162,6 +203,7 @@ return {
 	Stopped = Stopped,
 	Jump = Jump,
 	WaitUntilLanded = WaitUntilLanded,
+	JumpTo = JumpTo,
 
 	MoveTowardFor = MoveTowardFor,
 	WalkTo = WalkTo,
