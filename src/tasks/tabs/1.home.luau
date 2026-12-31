@@ -1,5 +1,6 @@
 const Player = require("@s/services").LocalPlayer
 const Tasks = require("@s/core/tasks")
+const Session = require("@s/listeners/state/session")
 
 const Config = require("@s/core/config")
 const GetUpdateEvent = Config.GetUpdateEvent
@@ -34,6 +35,9 @@ local last_honey = honey.Value
 
 local honey_start = last_honey
 local start = os.clock()
+
+Session.Start = start
+Session.HoneyStart = honey_start
 
 Tasks.Add("home", function()
 	while true do
@@ -82,6 +86,9 @@ OnChange("reset_stats", function()
 	honey_start = current_honey
 	last_honey = current_honey
 	last_hour_honey = 0
+
+	Session.Start = start
+	Session.HoneyStart = honey_start
 
 	table.clear(history_time)
 	table.clear(history_gain)
