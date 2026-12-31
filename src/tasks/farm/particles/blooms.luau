@@ -8,9 +8,21 @@ const StateConfig = require("@s/core/config").Values
 const GetField = require("@s/listeners/get_item_field")
 const Hit = require("@s/tasks/farm/utils/hit")
 
+--more than any priority in the settings
+const QUEST_PRIO = 1000
+
 const function get_bloom_prio(petals: { string }?): number?
 	if not petals or #petals == 0 then
 		return 0
+	end
+
+	const wanted = QuestTasks.Blooms
+	if wanted then
+		for _, petal in petals do
+			if wanted.Any or wanted[petal] then
+				return QUEST_PRIO
+			end
+		end
 	end
 
 	local best: number? = nil

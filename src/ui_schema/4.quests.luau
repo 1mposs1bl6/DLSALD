@@ -75,6 +75,9 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 
 		UI.Switch("Farm Petals", "quest_petals", false),
 		UI.Switch("Farm Near Blooms", "quest_near_blooms", false, { Indent = true }),
+		UI.Slider("Min Seconds In A Quest Field", "quest_min_stay", 0, 300, 90, {
+			Tooltip = "Stays at least this long before going to a better field. If it came for a bloom, it stays until that's gone and can then go to the next one.",
+		}),
 
 		UI.Switch("Catch Lobs", "quest_lobs", true, {
 			Tooltip = "Catches every lob while a quest needs them, even the ones switched off in Farming.",

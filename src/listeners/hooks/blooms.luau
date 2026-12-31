@@ -22,6 +22,7 @@ const function on_spawn(data: Types.BloomSpawnData, ...: unknown): ...unknown
 		Blooms[data.ID] = {
 			Position = data.Pos,
 			Petals = data.Petals,
+			End = data.ExpirationTime or workspace:GetServerTimeNow() + (data.LifeTime or 300),
 		}
 
 		if farm then

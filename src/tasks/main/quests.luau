@@ -7,7 +7,8 @@ const StateConfig = Config.State
 
 const Field = require("@s/movement/field")
 const FieldNames = Field.FieldNames
-const Blooms = require("@s/listeners/state").Items.Bloom
+const Items = require("@s/listeners/state").Items
+const Blooms = Items.Bloom
 
 const FieldAvailable = require("@s/features/field_available")
 const PetalFields = require("@s/utils/constants/petal_fields")
@@ -21,8 +22,23 @@ const QuestMobs = require("@s/features/quest_mobs")
 
 const CHECK_INTERVAL = 1
 
+--time to walk to a bloom and still get something from it
+const MIN_BLOOM_TIME = 45
+
+--other tasks can take us away for a while, everything could be different after that
+const MAX_STAY = 600
+
 local next_check = 0
 local quest_field: string?
+
+const Stay = {
+	Chosen = 0,
+	LastCheck = 0,
+	--- Time we spent in the field
+	Time = 0,
+	--- If we came for a bloom
+	Bloom = false,
+}
 
 const function get_color_field(color: string): string?
 	return BestField.GetByColor(
@@ -34,6 +50,33 @@ const function get_color_field(color: string): string?
 	)
 end
 
+const function has_petal(bloom: Types.Bloom, petal: string): boolean
+	const petals = bloom.Petals
+	return petals ~= nil and #petals > 0 and (petal == "Any" or table.find(petals, petal) ~= nil)
+end
+
+--- Returns true if there's a bloom in the field which one of the quests needs
+const function has_bloom(field: string): boolean
+	const now = workspace:GetServerTimeNow()
+
+	for _, quest in StateQuests.List do
+		if quest.Type ~= "Petals" or quest.Field and quest.Field ~= field then
+			continue
+		end
+
+		for _, bloom in Blooms do
+			if
+				bloom.End > now
+				and has_petal(bloom, quest.Color or "Any")
+				and (bloom.Field or Field.Find(bloom.Position)) == field
+			then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 --- How much each field helps to get this petal
 const function get_petal_fields(petal: string): { [string]: number? }
 	const fields: { [string]: number? } = {}
@@ -42,11 +85,17 @@ const function get_petal_fields(petal: string): { [string]: number? }
 		fields[field] = 4
 	end
 
+	const now = workspace:GetServerTimeNow()
 	for _, bloom in Blooms do
 		const field = bloom.Field or Field.Find(bloom.Position)
-		const petals = bloom.Petals
+		const time_left = bloom.End - now
 
-		if field and FieldNames[field] and (petal == "Any" or petals and table.find(petals, petal)) then
+		if
+			field
+			and FieldNames[field]
+			and time_left > (if field == quest_field then 0 else MIN_BLOOM_TIME)
+			and has_petal(bloom, petal)
+		then
 			fields[field] = 6
 		end
 	end
@@ -139,6 +188,92 @@ const function get_best_field(): (string?, Types.QuestData?)
 	return best, best_quest
 end
 
+--- The list is made again on every refresh. Returns nil if this part of the quest is done
+const function find_current(): Types.QuestData?
+	const current = StateQuests.Current
+	if not current then
+		return nil
+	end
+
+	for _, list in { StateQuests.List, StateQuests.Priority } do
+		for _, quest in list do
+			if
+				quest.Title == current.Title
+				and quest.Type == current.Type
+				and quest.Field == current.Field
+				and quest.Color == current.Color
+			then
+				return quest
+			end
+		end
+	end
+	return nil
+end
+
+--- If the blooms in our field are gone and their petals are picked up
+const function is_field_done(): boolean
+	const field = quest_field
+	if not field or has_bloom(field) then
+		return false
+	end
+
+	const loot = Items.Field[field]
+	return not loot or next(loot.Petal) == nil
+end
+
+--- If we should finish what we're doing in this field, blooms appear and disappear all the time
+const function should_stay(now: number): boolean
+	const field = quest_field
+	const quest = find_current()
+
+	if not field or not quest or quest.Type == "Mob" or not FieldAvailable(field) or now - Stay.Chosen > MAX_STAY then
+		return false
+	end
+	StateQuests.Current = quest
+
+	if Field.Find(State.Root.Position) == field then
+		Stay.Time += math.min(now - Stay.LastCheck, 5)
+	elseif Stay.Time == 0 then
+		--keep walking to a bloom, but not if someone else popped it
+		return Stay.Bloom and has_bloom(field)
+	end
+
+	return Stay.Time < StateConfig.quest_min_stay or not is_field_done()
+end
+
+const function choose_field(now: number)
+	const staying = should_stay(now)
+	Stay.LastCheck = now
+
+	if staying then
+		const current = StateQuests.Current
+		const duped = Items.CorruptedField ~= nil and not (current and current.Type == "Duped")
+		const popped = Stay.Bloom and Stay.Time > 0 and is_field_done()
+
+		if not duped and not popped then
+			return
+		end
+
+		--the corrupted field doesn't stay for long, and after a bloom we can go to the next one
+		const field, quest = get_best_field()
+		if not field or not quest or not (duped and quest.Type == "Duped" or popped and has_bloom(field)) then
+			return
+		end
+	end
+
+	const old = quest_field
+	quest_field, StateQuests.Current = QuestMobs.GetField(quest_field)
+	if not quest_field then
+		quest_field, StateQuests.Current = get_best_field()
+	end
+
+	if quest_field ~= old or not staying then
+		Stay.Chosen = now
+		Stay.Time = 0
+		Stay.Bloom = quest_field ~= nil and has_bloom(quest_field)
+	end
+end
+
 --- Turns on what the quests need while farming in this field
 const function set_farm_tasks(context: Types.Context, field: string)
 	const color = BestField.GetColor(field)
@@ -152,7 +287,12 @@ const function set_farm_tasks(context: Types.Context, field: string)
 			QuestTasks.DupedTokens = true
 		elseif quest.Type == "Petals" then
 			QuestTasks.Petals = true
-			QuestTasks.Blooms = StateConfig.quest_near_blooms or nil
+
+			if StateConfig.quest_near_blooms then
+				const blooms = QuestTasks.Blooms or {}
+				blooms[quest.Color or "Any"] = true
+				QuestTasks.Blooms = blooms
+			end
 		elseif
 			quest.Type == "Goo"
 			and StateConfig.quest_goo_method == "Gumdrops"
@@ -171,11 +311,7 @@ Manager.Add("quests", function(context)
 	if not context.Passive and now >= next_check then
 		next_check = now + CHECK_INTERVAL
 		Quests.Refresh()
-
-		quest_field, StateQuests.Current = QuestMobs.GetField(quest_field)
-		if not quest_field then
-			quest_field, StateQuests.Current = get_best_field()
-		end
+		choose_field(now)
 	end
 
 	table.clear(QuestTasks)
@@ -192,7 +328,12 @@ Manager.Add("quests", function(context)
 
 	const quest = StateQuests.Current
 	const console = assert(State.Console)
-	console.Status(true, `Quest: {if quest then quest.Title else "?"} in {field}`)
+	console.Status(
+		true,
+		if quest
+			then `Quest: {quest.Title} in {field} ({string.gsub(quest.Description, "%.$", "")})`
+			else `Quest: ? in {field}`
+	)
 	return "farm"
 end)
 

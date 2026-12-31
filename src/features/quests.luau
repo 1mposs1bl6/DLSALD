@@ -52,7 +52,8 @@ export type StateQuests = {
 	Tasks: {
 		DupedTokens: boolean?,
 		Petals: boolean?,
-		Blooms: boolean?,
+		--- Petals which the quests need, "Any" for all of them
+		Blooms: { [string]: boolean? }?,
 	},
 }
 
