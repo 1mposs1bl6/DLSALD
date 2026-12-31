@@ -15,6 +15,7 @@ const CheckReqs = Remotes.StatTools.CheckReqs
 const Movement = require("@s/movement")
 const GetPath = require("@s/movement/pathfinding").GetPath
 
+const IsPicked = require("@s/features/xmas_quests").IsPicked
 const DialogFeature = require("@s/features/dialog")
 const DoDialog = DialogFeature.Run
 const Dialog = DialogFeature.Gui
@@ -72,6 +73,9 @@ const function is_selected(name: string): boolean
 end
 
 const function is_wanted(name: string, quest: Types.Quest?): boolean
+	if quest and not IsPicked(quest) then
+		return false
+	end
 	return quest ~= nil and quest.Theme == "Xmas" and StateConfig.quest_xmas_all or is_selected(name)
 end
 

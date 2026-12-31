@@ -7,13 +7,13 @@ const StateConfig = Config.State
 const State = require("@s/state")
 const Context = State.Context
 
-const Items = require("@s/listeners/state").Items
 const RunService = require("@s/services").RunService
 
 const Field = require("@s/movement/field")
 const WaitUntilLanded = require("@s/movement/walk").WaitUntilLanded
 
 const Farm = require("@s/tasks").Farm
+const CollectLoot = require("@s/features/collect_loot")
 const Windy = require("@s/features/windy")
 
 --she only starts fighting when someone is close to her
@@ -24,37 +24,6 @@ const LOST_TIME = 10
 const HIDDEN_TIME = 60
 const LOOT_TIME = 15
 const LOOT_WAIT = 4
-
---- Collects what she dropped anywhere in the field. Stops early once there's nothing left
-const function collect_loot(field: string)
-	const bucket = assert(Items.Field[field])
-	const end_time = os.clock() + LOOT_TIME
-	local last_loot = os.clock()
-
-	const options: Types.Context = {
-		NoFarm = true,
-		LootOnly = true,
-		IgnorePrioBuff = true,
-		IgnoreTokenLink = true,
-
-		SkipFlower = true,
-		SkipMask = true,
-		SkipMats = true,
-		SkipConvert = true,
-		SkipSprinklers = true,
-		SkipStatus = true,
-	}
-
-	while RunService.Heartbeat:Wait() and not Context.Cancelled and os.clock() < end_time do
-		if next(bucket.Sticker) or next(bucket.ItemToken) then
-			last_loot = os.clock()
-		elseif os.clock() - last_loot > LOOT_WAIT then
-			break
-		end
-
-		Farm(options)
-	end
-end
 
 const function fight(first: Types.WindyTarget)
 	const console = assert(State.Console)
@@ -80,7 +49,7 @@ const function fight(first: Types.WindyTarget)
 
 		if fighting and (not target or target.Hidden or target.Level ~= fighting) then
 			fighting = nil
-			collect_loot(field)
+			CollectLoot(field, LOOT_TIME, LOOT_WAIT)
 			last_seen = os.clock()
 			hidden_since = last_seen
 			continue

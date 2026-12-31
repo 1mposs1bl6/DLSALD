@@ -2,6 +2,7 @@ const UI = require("@s/ui_schema/builder")
 const Field = require("@s/movement/field")
 const QuestPlanters = require("@s/utils/constants/planters/quest_planters")
 const IsBeesmas = require("@s/remotes").IsBeesmas
+const XmasQuests = require("@s/features/xmas_quests")
 
 return UI.Tab("Quests", "rbxassetid://10709781824", {
 	UI.Folder("Quests", {
@@ -52,6 +53,13 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 			ShowIf = { Id = IsBeesmas },
 			Tooltip = "Accepts and claims Beesmas quests from all NPCs and does the tasks it can. Other tasks are listed in the console. Quests that take your stickers are never claimed.",
 		}),
+		UI.Dropdown("Only These Beesmas Quests", "quest_xmas_pick", nil, nil, {
+			ShowIf = { Id = IsBeesmas },
+			Multiple = true,
+			Full = true,
+			Values = XmasQuests.List,
+		}),
+		UI.Label("Pick none to do all of them", nil, { ShowIf = { Id = IsBeesmas }, Indent = true }),
 		UI.Switch("Give Presents To NPCs", "quest_presents", true, { ShowIf = { Id = IsBeesmas } }),
 		UI.Switch("Do Xmas Quests", "quest_xmas", false, { ShowIf = { Id = IsBeesmas } }),
 		UI.Switch("Prioritise Xmas Quests", "quest_xmas_prio", false, { ShowIf = { Id = IsBeesmas } }),
@@ -73,6 +81,10 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 		}),
 		UI.Switch("Activate Runes", "quest_runes", true, {
 			Tooltip = "Presses runes which are ready and match one of your active hive combos. Never uses Rune Shards.",
+		}),
+
+		UI.Switch("Play Anomalies", "quest_anomalies", true, {
+			Tooltip = "Plays an anomaly while a quest needs it, like defeating Brambles. Settings are in Combat > Anomalies.",
 		}),
 
 		UI.Switch("Do Duped Tokens", "quest_duped_tokens", false),

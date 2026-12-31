@@ -96,6 +96,26 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 		UI.Slider("Amount To Donate", "vials_min", 1, 10, 5, { ShowIf = { Id = "vials_donate" }, Indent = true }),
 	}, { Right = true }),
 
+	UI.Folder("Anomalies", {
+		UI.Switch("Play Anomalies", "anomalies", false, {
+			Tooltip = "Joins every anomaly in your unlocked fields, also ones from other players. Quests which need one are done even with this off (Quests > Play Anomalies).",
+		}),
+		UI.Switch("Brambles (Rose Field)", "anomaly_brambles", true, { ShowIf = { Id = "anomalies" }, Indent = true }),
+		UI.Switch("Sunflower Beams (Sunflower Field)", "anomaly_beams", true, { ShowIf = { Id = "anomalies" }, Indent = true }),
+		UI.Switch("Bamboo Shoots (Bamboo Field)", "anomaly_bamboo", true, { ShowIf = { Id = "anomalies" }, Indent = true }),
+		UI.Switch("Activate Runes Without A Quest", "anomaly_runes", false, {
+			ShowIf = { Id = "anomalies" },
+			Indent = true,
+			Tooltip = "Starts anomalies when a rune is ready and matches one of your active hive combos. Never uses Rune Shards.",
+		}),
+		UI.Switch("Collect Anomaly Loot", "anomaly_loot", true, {
+			Tooltip = "Stays in the field after an anomaly to pick up everything it dropped.",
+		}),
+		UI.Switch("Climb Bamboo For The Item", "anomaly_climb", true, {
+			Tooltip = "Jumps up the grown Bamboo Shoots to the item at the top.",
+		}),
+	}, { Right = true }),
+
 	UI.Folder("Coconut Crab", {
 		UI.Switch("Auto Kill Coconut Crab", "crab", false),
 		UI.Switch("Auto Oil", "crab_oil", false),

@@ -13,6 +13,7 @@ const StateQuests = Quests.State
 const QuestItems = require("@s/features/quest_items")
 const QuestMobs = require("@s/features/quest_mobs")
 const Runes = require("@s/features/runes")
+const AnomalyFields = require("@s/features/anomalies").Fields
 const Toys = require("@s/features/toys")
 
 const CHECK_INTERVAL = 1
@@ -28,6 +29,7 @@ const MEMORY_MATCHES = {
 
 --types in StateQuests.Priority that are done by this task
 const SUPPORTED: { [string]: boolean? } = {
+	Anomaly = true,
 	Feed = true,
 	Items = true,
 	Match = true,
@@ -125,6 +127,10 @@ const function do_action(quest: Types.QuestData): boolean?
 		return if quest.Toy then do_toy(quest.Toy, quest.Title) else nil
 	elseif quest.Type == "Rune" then
 		return Runes.Activate(quest.Title)
+	elseif quest.Type == "Anomaly" then
+		--playing it is done by the anomalies task
+		const field = if quest.Anomaly then AnomalyFields[quest.Anomaly] else nil
+		return if field and StateConfig.quest_runes then Runes.Activate(quest.Title, { [field] = true }) else nil
 	elseif quest.Type == "Match" then
 		for _, name in MEMORY_MATCHES do
 			const result = do_toy(name, quest.Title)

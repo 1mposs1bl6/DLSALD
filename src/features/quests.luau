@@ -8,6 +8,7 @@ const ReplicatedStorage = require("@s/services").ReplicatedStorage
 
 const Remotes = require("@s/remotes")
 const Cache = Remotes.Cache
+const IsPicked = require("@s/features/xmas_quests").IsPicked
 
 export type QuestData = {
 	Title: string,
@@ -27,6 +28,7 @@ export type QuestData = {
 	Planter: string?,
 	Item: string?,
 	NectarType: string?,
+	Anomaly: Types.AnomalyName?,
 }
 
 export type ManualQuest = {
@@ -41,6 +43,8 @@ export type StateQuests = {
 	Puffshrooms: { QuestData },
 	--- True while a quest needs lobs to be caught
 	Lobs: boolean,
+	--- Anomalies which a quest needs to be played
+	Anomalies: { [Types.AnomalyName]: boolean? },
 	--- Active tasks which are switched off or can't be automated
 	Manual: { ManualQuest },
 
@@ -61,6 +65,7 @@ const StateQuests: StateQuests = {
 	Planters = {},
 	Puffshrooms = {},
 	Lobs = false,
+	Anomalies = {},
 	Manual = {},
 	Tasks = {},
 }
@@ -77,6 +82,16 @@ const PASSIVE_ITEMS: { [string]: (string | boolean)? } = {
 	Blueberry = "Blue Flower Field",
 	SunflowerSeed = "Sunflower Field",
 	Pineapple = "Pineapple Patch",
+}
+
+--second part of the RuneAnomalies tags
+const ANOMALY_TAGS: { [string]: Types.AnomalyName? } = {
+	BramblesDefeated = "Brambles",
+	TenaciousBramblesDefeated = "Brambles",
+	RosebudReachedLevel = "Brambles",
+	SunflowerBeamsLevelUps = "Beams",
+	SunflowerBeamsReachedLevel = "Beams",
+	BambooShootsGrown = "Bamboo",
 }
 
 const PASSIVE_TOKENS: { [string]: boolean? } = {
@@ -200,6 +215,8 @@ const function get_quest_type(task_info: Types.QuestTask): string?
 			return if StateConfig.quest_petals or StateConfig.quest_near_blooms then "Petals" else nil
 		elseif tag[1] == "RuneAnomalies" and tag[2] == "Activated" then
 			return if StateConfig.quest_runes then "Rune" else nil
+		elseif tag[1] == "RuneAnomalies" and ANOMALY_TAGS[tag[2]] then
+			return if StateConfig.quest_anomalies then "Anomaly" else nil
 		end
 	elseif task_info.Type == "Use Items" then
 		if task_info.Item == "RoyalJelly" then
@@ -275,6 +292,7 @@ const function Refresh()
 	const manual = StateQuests.Manual
 
 	StateQuests.Lobs = false
+	table.clear(StateQuests.Anomalies)
 	table.clear(manual)
 	table.clear(list)
 	table.clear(priority)
@@ -290,6 +308,7 @@ const function Refresh()
 			and not quest_data.Hidden
 			and (quest_data.Theme ~= "Xmas" or StateConfig.quest_xmas or StateConfig.quest_xmas_all)
 			and npc_enabled(quest_data.NPC, quest_data.Repeatable, quest_data.Theme)
+			and IsPicked(quest_data)
 		then
 			local tasks = quest_data.Tasks
 			const progress = Remotes.QuestProgress(tasks, data, v.StartValues, quest_data.Name)
@@ -463,6 +482,13 @@ const function Refresh()
 						table.insert(puffshrooms, quest)
 					elseif quest_type == "Ant" or quest_type == "Rage" or quest_type == "Match" or quest_type == "Rune" then
 						table.insert(priority, quest)
+					elseif quest_type == "Anomaly" then
+						const anomaly = ANOMALY_TAGS[task_info.Tag[2]]
+						if anomaly then
+							quest.Anomaly = anomaly
+							StateQuests.Anomalies[anomaly] = true
+							table.insert(priority, quest)
+						end
 					elseif quest_type == "Mob" then
 						quest.MonsterType = task_info.MonsterType
 						table.insert(priority, quest)
@@ -506,6 +532,7 @@ const function Reset()
 	last_refresh = 0
 	StateQuests.Current = nil
 	StateQuests.Lobs = false
+	table.clear(StateQuests.Anomalies)
 	table.clear(StateQuests.Tasks)
 end
 

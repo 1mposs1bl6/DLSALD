@@ -13,6 +13,7 @@ return {
 		"mondo",
 		"vicious",
 		"windy",
+		"anomalies",
 		"sprouts",
 		"puffshrooms",
 		"interrupt",

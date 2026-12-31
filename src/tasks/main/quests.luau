@@ -202,6 +202,7 @@ FlowersToggle()
 
 const BloomsToggle = require("@s/listeners/hooks/blooms")
 const PuffshroomsToggle = require("@s/listeners/events/puffshrooms")
+const AnomaliesToggle = require("@s/listeners/events/anomalies")
 Config.OnChange("quest_puffs", PuffshroomsToggle)
 PuffshroomsToggle()
 
@@ -214,6 +215,7 @@ const function refresh()
 	Manager.Cancel("quests", enabled, State.Task1, "Cancelled", true)
 	Manager.Cancel("quests_priority", enabled, State.Task1, "Cancelled", true)
 	Manager.Cancel("claim_quests", QuestNpcs.IsEnabled(), State.Task1, "Cancelled", true)
+	AnomaliesToggle()
 end
 
 for _, name in
@@ -223,6 +225,7 @@ for _, name in
 		"quest_best_white_field",
 		"quest_goo_method",
 		"quest_xmas",
+		"quest_xmas_pick",
 		"quest_xmas_prio",
 		"quest_presents",
 		"quest_pollen",
@@ -231,6 +234,7 @@ for _, name in
 		"quest_petals",
 		"quest_lobs",
 		"quest_runes",
+		"quest_anomalies",
 	}
 do
 	Config.OnChange(name, refresh)

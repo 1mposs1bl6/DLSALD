@@ -10,6 +10,7 @@ const WaitWhile = Services.WaitWhile
 const Remotes = require("@s/remotes")
 const Field = require("@s/movement/field")
 const Movement = require("@s/movement")
+const Anomalies = require("@s/features/anomalies")
 const GetPath = require("@s/movement/pathfinding").GetPath
 const WalkTo = require("@s/movement/walk").WalkTo
 
@@ -23,13 +24,12 @@ const CHECK_INTERVAL = 5
 const PRESS_RETRY = 120
 const PATH_RETRY = 600
 
-const ANOMALY_FIELDS: { [string]: boolean? } = {
-	["Sunflower Field"] = true,
-	["Rose Field"] = true,
-	["Bamboo Field"] = true,
-}
+const ANOMALY_FIELDS: { [string]: boolean? } = {}
+for _, name in Anomalies.Fields do
+	ANOMALY_FIELDS[name] = true
+end
 
-local next_check = 0
+const next_checks: { [string]: number? } = {}
 const retries: { [string]: number? } = {}
 
 const function is_ready(rune: Model): boolean
@@ -75,7 +75,7 @@ const function get_stand(pos: Vector3): (Vector3?, string?)
 	return stand, name
 end
 
-const function find_ready(): Model?
+const function find_ready(fields: { [string]: boolean? }?): Model?
 	const folder = workspace:FindFirstChild("PlayerRunes")
 	if not folder then
 		return nil
@@ -91,7 +91,15 @@ const function find_ready(): Model?
 			continue
 		end
 
-		const distance = (get_position(rune) - root_pos).Magnitude
+		const pos = get_position(rune)
+		if fields then
+			const _, field = get_stand(pos)
+			if not field or not fields[field] then
+				continue
+			end
+		end
+
+		const distance = (pos - root_pos).Magnitude
 		if distance < best_distance then
 			best = rune
 			best_distance = distance
@@ -102,15 +110,16 @@ const function find_ready(): Model?
 end
 
 --- Walks to a rune which is ready and presses it. This never uses Rune Shards
+--- `fields`: only runes which start the anomaly of these fields
 --- Returns nil if no rune is ready
-const function Activate(title: string): boolean?
+const function Activate(title: string, fields: { [string]: boolean? }?): boolean?
 	const now = os.clock()
-	if not Remotes.HasRunes or now < next_check then
+	if not Remotes.HasRunes or now < (next_checks[title] or 0) then
 		return nil
 	end
-	next_check = now + CHECK_INTERVAL
+	next_checks[title] = now + CHECK_INTERVAL
 
-	const rune = find_ready()
+	const rune = find_ready(fields)
 	if not rune then
 		return nil
 	end
@@ -120,8 +129,14 @@ const function Activate(title: string): boolean?
 	const pos = get_position(rune)
 	const stand, field = get_stand(pos)
 
-	if not stand then
+	if not stand or not field then
 		retries[name] = now + PATH_RETRY
+		return nil
+	end
+
+	--it would just say that one is already active
+	if Anomalies.IsRunning(field) then
+		retries[name] = now + CHECK_INTERVAL
 		return nil
 	end
 
