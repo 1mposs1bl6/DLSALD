@@ -45,11 +45,11 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 	}, { Enabled = true }),
 
 	UI.Folder("Boss Timers", {
-		UI.Label("Commando Chick: 0?"),
-		UI.Label("Coconut Crab: 0?"),
-		UI.Label("Tunnel Bear: 0?"),
-		UI.Label("King Beetle: 0?"),
-		UI.Label("Stump Snail: 0?"),
+		UI.Label("Commando Chick: 0?", "boss_timer_commando"),
+		UI.Label("Coconut Crab: 0?", "boss_timer_crab"),
+		UI.Label("Tunnel Bear: 0?", "boss_timer_tunnel_bear"),
+		UI.Label("King Beetle: 0?", "boss_timer_king_beetle"),
+		UI.Label("Stump Snail: 0?", "boss_timer_snail"),
 	}, { Right = true, Enabled_D = true }),
 
 	UI.Folder("Bosses", {
@@ -121,20 +121,16 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 			Tooltip = "Follows Stick Bug through the fields until the 10 minutes are over.",
 		}),
 		UI.Switch("Start With The Free Entry", "stickbug_free", true, {
-			ShowIf = { Id = "stickbug" },
-			Indent = true,
 			Tooltip = "Every 36 hours. Flies up to him with the Red Cannon, so you need 25 discovered bees and a Glider or Parachute equipped. Also accepts his quest if he has one, the game doesn't let you skip it.",
 		}),
-		UI.Switch("Pay 50 Tickets", "stickbug_tickets", false, {
-			ShowIf = { Id = "stickbug" },
-			Indent = true,
-			Tooltip = "Only while the free entry is on cooldown.",
+		UI.Switch("Start With Tickets (50)", "stickbug_tickets", false, {
+			Tooltip = "The game only takes tickets while the free entry is on cooldown, so leave that one on too.",
 		}),
 		UI.Slider("Max Paid Entries Per Day", "stickbug_max_paid", 1, 10, 1, {
 			ShowIf = { Id = "stickbug_tickets" },
 			Indent = true,
 		}),
-		UI.Switch("Join Challenges From Others", "stickbug_join", true, { ShowIf = { Id = "stickbug" }, Indent = true }),
+		UI.Switch("Join Challenges From Others", "stickbug_join", true),
 		UI.Slider("Distance From Stick Bug", "stickbug_distance", 0, 40, 20),
 		UI.Switch("Collect Loot After Each Level", "stickbug_loot", true),
 		UI.Switch("Destroy Defense Totems", "stickbug_totems", true),

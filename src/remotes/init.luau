@@ -106,7 +106,8 @@ const function IsGateOpen(gate_name: string, data: Types.ClientStatCache): boole
 	return false
 end
 
-const function IsMobReady(mob: string): boolean
+--- Seconds until it can spawn again, 0 if it's ready. Returns nil if there's no such spawner
+const function GetMobCooldown(mob: string): number?
 	const cooldown = SecureCall(
 		ClientMonsterTools.GetSpawnerCooldown,
 		ReplicatedStorage.ClientScripts.Listeners.MonsterListener,
@@ -114,12 +115,18 @@ const function IsMobReady(mob: string): boolean
 	)
 
 	if not cooldown then
-		return false
+		return nil
 	end
 
 	const last = Cache().MonsterTimes[mob]
-	const now = workspace:GetServerTimeNow()
-	return type(last) ~= "number" or now - last > cooldown
+	if type(last) ~= "number" then
+		return 0
+	end
+	return math.max(cooldown - (workspace:GetServerTimeNow() - last), 0)
+end
+
+const function IsMobReady(mob: string): boolean
+	return GetMobCooldown(mob) == 0
 end
 
 const function QuestProgress(
@@ -184,6 +191,7 @@ return {
 
 	IsPlayerFrozen = IsPlayerFrozen,
 	IsGateOpen = IsGateOpen,
+	GetMobCooldown = GetMobCooldown,
 	IsMobReady = IsMobReady,
 
 	--for runes
