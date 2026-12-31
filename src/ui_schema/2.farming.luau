@@ -96,16 +96,18 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 			UI.Switch("Farm Digital Duped Tokens", "duped_tokens", false, { Settings = "duped_tokens_open" }),
 
 			UI.Switch("Farm Honey Tokens", "honey_tokens", false),
-			UI.Button("Configure Token Priority", "priority_tokens_open"),
+			UI.Button("Priority Tokens", "priority_tokens_open"),
 		}, { Enabled = true }),
 
 		UI.Folder("Farm Settings", {
+			UI.Button("Farming Priorities", "farm_priorities_open"),
 			UI.Switch("Auto Gummy Star", "gummy_star", true),
 
 			UI.Switch("Farm Blooms", "blooms", false, { Settings = "blooms_open" }),
 			UI.Switch("Farm Petals", "petals", true, { Settings = "petals_open" }),
+			UI.Switch("Farm Lobs", "lobs", true, { Settings = "lobs_open" }),
 
-			UI.Switch("Farm Fuzz Bombs", "fuzzbombs", false),
+			UI.Switch("Farm Fuzz Bombs", "fuzz_bombs", false),
 			UI.Switch("Farm Leaves", "leaves", false),
 			UI.Switch("Farm Marks", "marks", false),
 
@@ -195,7 +197,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 				"Micro Converter",
 				"Ticket Converters",
 				"Whirligig",
-			}, nil, { Multiple = true, Width = 250, ShowIf = { Id = "convert_instant" } }),
+			}, nil, { Multiple = true, Width = 250, Indent = true, ShowIf = { Id = "convert_instant" } }),
 
 			UI.Switch("Collect Festive Blessing", "convert_festive_gift", false),
 			UI.Switch("Convert Only When In Field", "convert_field", false),
@@ -215,6 +217,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 
 			UI.Switch("Auto Honey Mask For Balloon", "convert_honey_mask", false),
 			UI.Switch("Auto Honey Mask For Honey Wreath", "convert_honey_mask_wreath", false, {
+				Tooltip = "Instant Convert also needs to be enabled with Honey Wreath selected",
 				ShowIf = { Id = IsBeesmas },
 			}),
 
@@ -263,6 +266,7 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 			UI.Switch("Collect Tokens", "sprouts_collect", true, { Indent = true, ShowIf = { Id = "sprouts_plant" } }),
 			UI.TextBox("Amount To Plant", "sprouts_amount", nil, {
 				Number = true,
+				Clear = true,
 				Width = 178,
 				Indent = true,
 				ShowIf = { Id = "sprouts_plant" },

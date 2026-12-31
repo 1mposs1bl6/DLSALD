@@ -1,14 +1,11 @@
 const Types = require("@s/types")
 const State = require("@s/state")
+const Listeners = require("@s/core/listeners")
 
 const Services = require("@s/services")
 const CoreGui = Services.CoreGui
 const UserInputService = Services.UserInputService
 const WaitWhile = Services.WaitWhile
-
-const Listeners = require("@s/core/listeners")
-const Tasks = require("@s/core/tasks")
-const Hooks = require("@s/listeners/state").List
 
 const Utils = require("@s/library/utils")
 const AddCorner = Utils.AddCorner
@@ -19,6 +16,7 @@ const CreateBarButton = require("@s/library/elements/button_bar")
 const CreateNotification = require("@s/library/features/notification")
 const CreateConsole = require("@s/library/features/console")
 const CreateSearch = require("@s/library/features/search")
+const CreateMobileToggle = require("@s/library/features/mobile_toggle")
 
 const SetupWindow = require("@s/library/elements/window")
 const RenderSchema = require("@s/library/render_schema")
@@ -94,7 +92,6 @@ return function(title_text: string): Types.UI
 
 	const window = SetupWindow(main, title_text, screen, initial_size, Vector2.new(450, 280), {
 		OnSizeChanged = update_layout_mode,
-		PreviewDrag = true,
 	})
 
 	const title_bar = window.Bar
@@ -107,6 +104,7 @@ return function(title_text: string): Types.UI
 	end
 
 	main.Position = Utils.CenteredPosition(screen.AbsoluteSize, window.GetExpandedSize())
+	const SetMobileToggle = CreateMobileToggle(screen, main)
 
 	State.Notify = CreateNotification(screen)
 	local search: Types.Search?
@@ -147,42 +145,13 @@ return function(title_text: string): Types.UI
 		end
 	end))
 
-	screen.Destroying:Connect(function()
-		State.Active = false
-		Listeners.DisconnectAll()
-		Tasks.CancelAll()
-
-		if _G.dev then
-			require("@s/movement/pathfinding/draw_route").Destroy()
-		end
-
-		const gyro = State.Gyro
-		const root = State.Root
-
-		if gyro then
-			gyro:Destroy()
-			State.Gyro = nil
-		end
-
-		WaitWhile(function()
-			return root.AssemblyLinearVelocity.Magnitude > 0.1
-		end, 2)
-
-		for hook in Hooks do
-			restorefunction(hook)
-		end
-
-		if _G.atlas == screen then
-			_G.atlas = nil
-		end
-	end)
-
 	export type UI = {
 		read Screen: ScreenGui,
 		read Main: UIMainFrame,
 		read TabButtons: ScrollingFrame,
 		read Tabs: { Types.Tab? },
 		read SetTitle: (string?) -> (),
+		read SetMobileToggle: (boolean) -> (),
 		read Load: (self: UI, schema: Types.Schema) -> (),
 	}
 
@@ -202,6 +171,7 @@ return function(title_text: string): Types.UI
 		Tabs = tabs,
 
 		SetTitle = SetTitle,
+		SetMobileToggle = SetMobileToggle,
 		Load = Load,
 	}
 end

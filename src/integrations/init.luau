@@ -1,6 +1,7 @@
 const function GetUrl(subdomain: string, t: string?): string
-	if subdomain == "rewrite.lua" or subdomain == "hivehub.lua" then
-		return `https://raw.githubusercontent.com/Chris12089/atlasbss/main/{subdomain}`
+	if subdomain == "script.lua" then
+		--this version, so that a rejoin doesn't load the original one without its features
+		return `loadstring(game:HttpGet("https://raw.githubusercontent.com/1mposs1bl6/DLSALD/feat/beesmas-auto-quests/atlas-beesmas-2026.luau"))()`
 	elseif t == "dashboard" then
 		return `https://gumtune.net/{subdomain}`
 	elseif t == "dashboard_api" then

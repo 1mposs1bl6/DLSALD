@@ -1,5 +1,6 @@
 const UI = require("@s/ui_schema/builder")
 const Field = require("@s/movement/field")
+const QuestPlanters = require("@s/utils/constants/planters/quest_planters")
 const IsBeesmas = require("@s/remotes").IsBeesmas
 
 return UI.Tab("Quests", "rbxassetid://10709781824", {
@@ -23,27 +24,24 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 	}, { Enabled = true }),
 
 	UI.Folder("Quest Settings", {
-		UI.Dropdown(
-			"Best Blue Field",
-			"quest_best_blue_field",
-			nil,
-			"Auto",
-			{ Field = true, Start = "Auto", Width = 250, Values = Field.ListBlue }
-		),
-		UI.Dropdown(
-			"Best Red Field",
-			"quest_best_red_field",
-			nil,
-			"Auto",
-			{ Field = true, Start = "Auto", Width = 250, Values = Field.ListRed }
-		),
-		UI.Dropdown(
-			"Best White Field",
-			"quest_best_white_field",
-			nil,
-			"Auto",
-			{ Field = true, Start = "Auto", Width = 250, Values = Field.ListWhite }
-		),
+		UI.Dropdown("Best Blue Field", "quest_best_blue_field", nil, "Auto", {
+			Field = true,
+			Start = "Auto",
+			Width = 250,
+			Values = Field.ListBlue,
+		}),
+		UI.Dropdown("Best Red Field", "quest_best_red_field", nil, "Auto", {
+			Field = true,
+			Start = "Auto",
+			Width = 250,
+			Values = Field.ListRed,
+		}),
+		UI.Dropdown("Best White Field", "quest_best_white_field", nil, "Auto", {
+			Field = true,
+			Start = "Auto",
+			Width = 250,
+			Values = Field.ListWhite,
+		}),
 
 		UI.Dropdown("Goo Method", "quest_goo_method", {
 			"Passive",
@@ -66,14 +64,17 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 		UI.Switch("Farm Ants", "quest_ants", false, { Tooltip = "This uses the settings in Combat > Ant Challenge" }),
 		UI.Switch("Farm Rage Tokens", "quest_rage_tokens", true),
 		UI.Switch("Farm Puffshrooms", "quest_puffs", true),
+
 		UI.Switch("Farm Petals", "quest_petals", false),
 		UI.Switch("Farm Near Blooms", "quest_near_blooms", false, { Indent = true }),
+
 		UI.Switch("Catch Lobs", "quest_lobs", true, {
-			Tooltip = "Only while a quest needs them.",
+			Tooltip = "Catches every lob while a quest needs them, even the ones switched off in Farming.",
 		}),
 		UI.Switch("Activate Runes", "quest_runes", true, {
 			Tooltip = "Presses runes which are ready and match one of your active hive combos. Never uses Rune Shards.",
 		}),
+
 		UI.Switch("Do Duped Tokens", "quest_duped_tokens", false),
 		UI.Switch("Do Wind Shrine", "quest_windshrine", false),
 		UI.Switch("Do Memory Match", "quest_memory_match", true),
@@ -84,19 +85,15 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 		UI.Switch("Use Tools", "quest_tools", false),
 
 		UI.Switch("Plant Planters", "quest_planters", false),
-		UI.Dropdown("Allowed Planters", "quest_allowed_planters", {
-			"Paper Planter",
-			"Plastic Planter",
-			"Candy Planter",
-			"Red Clay Planter",
-			"Blue Clay Planter",
-			"Tacky Planter",
-			"Pesticide Planter",
-			"Petal Planter",
-			"Heat-Treated Planter",
-			"Hydroponic Planter",
-			"The Planter Of Plenty",
-		}, nil, { Planter = true, Multiple = true, Width = 250 }),
+		UI.Dropdown("Allowed Planters", "quest_allowed_planters", QuestPlanters, nil, {
+			ShowIf = { Id = "quest_planters" },
+			Planter = true,
+			Multiple = true,
+			Width = 250,
+		}),
+		UI.Switch("Don't Harvest Smoking", "quest_planters_ignore_smoking", false, {
+			ShowIf = { Id = "quest_planters" },
+		}),
 
 		UI.Switch("Prioritise Bears", "quest_bear_priority", false),
 		UI.Button("Configure Bear Priority", "quest_bear_priority_open"),
@@ -104,9 +101,9 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 
 	UI.Folder("Main Quest Toggles", {
 		UI.Switch("Auto Bee Bear", "quest_beebear", false, { ShowIf = { Id = IsBeesmas } }),
-		UI.Switch("Auto Gummy Bear", "quest_gummybear", false),
+		UI.Switch("Auto Gummy Bear", "quest_gummybear", false, { ShowIf = { Id = IsBeesmas } }),
 		--todo pathfinding stick bug
-		--UI.Switch("Auto Stick Bug", "quest_stickbug", false),
+		--UI.Switch("Auto Stick Bug", "quest_stickbug", false, { ShowIf = { Id = IsBeesmas } }),
 		UI.Switch("Auto Black Bear", "quest_blackbear", false),
 		UI.Switch("Auto Mother Bear", "quest_motherbear", false),
 		UI.Switch("Auto Panda Bear", "quest_pandabear", false),

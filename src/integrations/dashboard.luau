@@ -107,8 +107,9 @@ end
 
 const function get_nectar(name: string): number
 	const tile = Remotes.GetBuffTile(`{name} Nectar`)
-	-- stylua: ignore
-	if not tile then return 0 end
+	if not tile then
+		return 0
+	end
 	return math.max(0, math.floor(tile.TimerDur - (workspace:GetServerTimeNow() - tile.TimerStart)))
 end
 
@@ -122,11 +123,10 @@ const function get_field_nectar(field: string?): string?
 end
 
 const function get_planters(): { Body }
-	const types = debug.getupvalue((require(ReplicatedStorage.PlanterTypes) :: any).GetTypes, 1)
 	const list = {}
 
-	for _, planter in debug.getupvalue(Remotes.LocalPlanters, 1) do
-		const data = types[planter.Type]
+	for _, planter in Remotes.GetPlanters() do
+		const data = Remotes.PlanterTypes[planter.Type]
 		if not data or not planter.Active or planter.Collected then
 			continue
 		end
@@ -215,7 +215,7 @@ const function get_stats(): Body
 	const stats: Body = {
 		roblox_account_id = account_id,
 		honey = math.floor(honey),
-		honey_per_hour = math.floor((honey - Session.HoneyStart) / math.max(uptime, 1) * 3600),
+		honey_per_hour = math.floor(Session.HoneyGain / math.max(uptime, 1) * 3600),
 		macro_uptime_seconds = math.floor(uptime),
 		planter_states = if ok_planters then planters else {},
 		quests = if ok_quests then { quests_list = quests } else nil,
@@ -227,7 +227,7 @@ const function get_stats(): Body
 end
 
 const function get_inventory(): Body
-	const types = debug.getupvalue((require(ReplicatedStorage.EggTypes) :: any).Get, 1)
+	const types = Remotes.EggTypes
 	const inventory: { [string]: number } = {}
 
 	for id, amount in Cache().Eggs do

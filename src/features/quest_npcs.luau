@@ -15,9 +15,9 @@ const CheckReqs = Remotes.StatTools.CheckReqs
 const Movement = require("@s/movement")
 const GetPath = require("@s/movement/pathfinding").GetPath
 
-const MenuTask = require("@s/tasks/main/2.menus")
-const DoDialog = MenuTask.DoDialog
-const Dialog = MenuTask.Dialog
+const DialogFeature = require("@s/features/dialog")
+const DoDialog = DialogFeature.Run
+const Dialog = DialogFeature.Gui
 
 export type NpcJob = {
 	Name: string,
@@ -35,6 +35,18 @@ const MAX_FAILS = 3
 
 --these need custom paths or have dialog options which do more than talking
 const SKIPPED = { "Gummy Bear", "Robo Bear", "Stick Bug", "Wind Shrine", "Info" }
+
+const NPC_REQS: { [string]: { Bees: number?, Gate: string? }? } = {
+	["Panda Bear"] = { Bees = 5 },
+	["Science Bear"] = { Bees = 10 },
+	["Dapper Bear"] = { Bees = 10, Gate = "Dapper Shop" },
+	["Polar Bear"] = { Bees = 15 },
+	["Honey Bee"] = { Bees = 15 },
+	["Riley Bee"] = { Bees = 15, Gate = "Red HQ" },
+	["Bucko Bee"] = { Gate = "Blue HQ" },
+	Onett = { Bees = 30 },
+	["Spirit Bear"] = { Bees = 35 },
+}
 
 const cooldowns: { [string]: number? } = {}
 const fails: { [string]: number? } = {}
@@ -60,10 +72,24 @@ const function is_selected(name: string): boolean
 end
 
 const function is_wanted(name: string, quest: Types.Quest?): boolean
-	if quest and quest.Theme == "Xmas" then
-		return StateConfig.quest_xmas_all or StateConfig.quest_xmas and is_selected(name)
+	return quest ~= nil and quest.Theme == "Xmas" and StateConfig.quest_xmas_all or is_selected(name)
+end
+
+const function is_unlocked(name: string, data: Types.ClientStatCache): boolean
+	const reqs = NPC_REQS[name]
+	if not reqs then
+		return true
+	elseif reqs.Bees and State.Bees < reqs.Bees then
+		return false
 	end
-	return is_selected(name)
+	return not reqs.Gate or Remotes.IsGateOpen(reqs.Gate, data)
+end
+
+--- True if any npc could have something to do
+const function IsEnabled(): boolean
+	return StateConfig.quest_xmas_all
+		or next(StateConfig.quest_claim) ~= nil
+		or StateConfig.quest_enabled and StateConfig.quest_xmas and StateConfig.quest_presents
 end
 
 const function get_title(quest: Types.Quest, data: Types.ClientStatCache): string
@@ -222,7 +248,7 @@ const function get_job(npc: Instance, data: Types.ClientStatCache): NpcJob?
 		return nil
 	end
 
-	if npc_data.TalkReqs and not CheckReqs(data, npc_data.TalkReqs) then
+	if not is_unlocked(name, data) or npc_data.TalkReqs and not CheckReqs(data, npc_data.TalkReqs) then
 		return nil
 	end
 
@@ -237,8 +263,8 @@ const function get_job(npc: Instance, data: Types.ClientStatCache): NpcJob?
 		}
 	end
 
-	const index, phase = SecureCall(Remotes.NPCs.GetNextEventPhase, ReplicatedStorage.NPCs, name, data)
-	const event = if type(index) == "number" then npc_data.Events[index] else nil
+	const index, phase = Remotes.GetNextEventPhase(name, data)
+	const event = if index then npc_data.Events[index] else nil
 
 	local quest: Types.Quest?
 	local key = ""
@@ -412,6 +438,7 @@ const function Talk(job: NpcJob): boolean
 end
 
 return {
+	IsEnabled = IsEnabled,
 	FindJob = FindJob,
 	Talk = Talk,
 	WouldTakeStickers = WouldTakeStickers,

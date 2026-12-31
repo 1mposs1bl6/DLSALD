@@ -1,18 +1,7 @@
 const StateConfig = require("@s/core/config").State
-const Items = require("@s/listeners/state").Items
-const IsMobReady = require("@s/remotes").IsMobReady
 
 const Field = require("@s/movement/field")
-const FieldNames = Field.FieldNames
-
---- False while a boss is in the field
-const function IsSafe(field: string): boolean
-	return not (
-		field == "Stump Field" and IsMobReady("StumpSnail")
-		or field == "Coconut Field" and IsMobReady("CoconutCrab")
-		or field == "Mountain Top Field" and Items.Mondo ~= nil
-	)
-end
+const FieldAvailable = require("@s/features/field_available")
 
 const function GetColor(field: string): string?
 	return if table.find(Field.ListBlue(), field)
@@ -34,15 +23,15 @@ const function GetByColor(color: string, selected: string?): string?
 		return nil
 	end
 
-	if selected and FieldNames[selected] and IsSafe(selected) then
+	if selected and FieldAvailable(selected) then
 		return selected
-	elseif table.find(fields, StateConfig.field) and IsSafe(StateConfig.field) then
+	elseif table.find(fields, StateConfig.field) and FieldAvailable(StateConfig.field) then
 		return StateConfig.field
 	end
 
 	--sorted by bee requirement so the last ones are the best
 	for i = #fields, 1, -1 do
-		if IsSafe(fields[i]) then
+		if FieldAvailable(fields[i]) then
 			return fields[i]
 		end
 	end
@@ -50,7 +39,6 @@ const function GetByColor(color: string, selected: string?): string?
 end
 
 return {
-	IsSafe = IsSafe,
 	GetColor = GetColor,
 	GetByColor = GetByColor,
 }

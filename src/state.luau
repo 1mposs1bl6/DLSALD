@@ -3,12 +3,10 @@ const Player = require("@s/services").LocalPlayer
 const Listeners = require("@s/core/listeners")
 
 export type _G = {
-	read atlas: ScreenGui?,
-	read folder: Folder?,
+	atlas: ScreenGui?,
+	loading: boolean?,
 
-	read loading: boolean?,
 	read dev: boolean?,
-
 	read hive: number?,
 	read disable_hive: boolean?,
 }
@@ -28,19 +26,19 @@ export type AvoidMap = {
 }
 
 export type TaskSkipCondition =
-	"ComboField"
-	| "Loot"
-	| "NoWait"
-	| "IgnoreConvert"
-	| "IgnoreSprinklers"
-	| "IgnoreField"
-	| "IgnoreFlower"
+	"NoFarm"
+	| "NoField"
+	| "IgnoreTokenLink"
 	| "IgnorePrio"
-	| "IgnoreMask"
-	| "IgnoreMats"
-	| "IgnoreAvoidMobs"
-	| "IgnoreStatus"
-	| "NoInterrupt"
+	| "NoWait"
+	| "SkipConvert"
+	| "SkipSprinklers"
+	| "SkipFlower"
+	| "SkipMask"
+	| "SkipMats"
+	| "SkipAvoidMobs"
+	| "SkipStatus"
+	| "ComboField"
 	| "Passive"
 	| "Avoid"
 	| "Origin"
@@ -50,15 +48,24 @@ export type TaskCancelKey = "Cancelled" | "Cancelled2"
 
 export type Context = {
 	[TaskSkipCondition | TaskCancelKey]: boolean?,
-	Priority: number?,
-
-	IgnoreHeight: boolean?,
-	OneSprinkler: boolean?,
-	XFlame: boolean?,
-	Range: number?,
-	Origin: Vector3?,
-	Loot2: boolean?,
 	Avoid: AvoidMap?,
+	Origin: Vector3?,
+	Range: number?,
+
+	Priority: number?,
+	XFlame: boolean?,
+
+	--materials
+	Gumdrops: boolean?,
+
+	--puffs
+	OneSprinkler: boolean?,
+
+	--tokens
+	IgnorePrioBuff: boolean?,
+	IgnoreHeight: boolean?,
+	LootOnly: boolean?,
+	LootTreats: boolean?,
 
 	Precise: {
 		ID: number,

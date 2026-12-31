@@ -4,7 +4,6 @@ const SecureCall = require("@s/remotes/secure_call")
 
 const ReplicatedStorage = game:GetService("ReplicatedStorage")
 const Activatables = ReplicatedStorage.Activatables
-const LocalAnimation = ReplicatedStorage.LocalAnimation
 
 const Events = ReplicatedStorage.Events
 const ClientCall = require(Events).ClientCall
@@ -20,7 +19,11 @@ const IsBeesmas = Services.ReplicatedFirst.IsBeesmas.Value
 const CameraTools = require(ReplicatedStorage.CameraTools)
 const LocalFlyingEntity = require(ReplicatedStorage.LocalFlyingEntity).new
 
+const LocalAnimation = ReplicatedStorage.LocalAnimation
+const LocalBees = require(LocalAnimation.LocalBees) :: any
+
 const Quests = require(ReplicatedStorage.Quests)
+const NPCs = require(ReplicatedStorage.NPCs)
 const GateReqs = {}
 
 const activatables_fns = {
@@ -86,7 +89,7 @@ end
 const function IsGateOpen(gate_name: string, data: Types.ClientStatCache): boolean
 	local reqs = GateReqs[gate_name]
 	if not reqs then
-		const gate = workspace.Gates:FindFirstChild(gate_name)
+		const gate = workspace.Toys:FindFirstChild(gate_name)
 		const module = if gate then gate:FindFirstChild("HideRequirements") else nil
 
 		if module then
@@ -145,6 +148,18 @@ const function CloseRBCPrompt()
 	SecureCall((require(music) :: any).SetClientOverrideSong, music, nil)
 end
 
+const function GetNextEventPhase(name: string, data: Types.ClientStatCache): (number?, string?)
+	return SecureCall(NPCs.GetNextEventPhase, ReplicatedStorage.NPCs, name, data)
+end
+
+const function ResolveOverrideEvent(name: string): (Types.NpcOverrideEvent?, string?)
+	return SecureCall(NPCs.ResolveOverrideEvent, ReplicatedStorage.NPCs, name)
+end
+
+const function GetPlanters(): { Types.Planter }
+	return debug.getupvalue(LocalPlanters, 1)
+end
+
 const function CreateLocalFlyingEntity(
 	id: number,
 	pos: Vector3?,
@@ -190,11 +205,11 @@ return {
 	CreateLocalFlyingEntity = CreateLocalFlyingEntity,
 	FlyingEntitiesByID = debug.getupvalue(require(ReplicatedStorage.LocalFlyingEntity).new, 1),
 
-	--for planters upvalue
-	LocalPlanters = LocalPlanters,
+	--for planters
+	GetPlanters = GetPlanters,
+	PlanterTypes = debug.getupvalue(require(ReplicatedStorage.PlanterTypes).GetTypes, 1) :: Types.PlanterTypes,
 
 	--for autodig
-	ClickManager = ReplicatedStorage.ClickManager,
 	LocalCollect = require(ReplicatedStorage.Collectors.LocalCollect),
 
 	--for .PlayerFrozen and .DisablePlayerMovement()
@@ -216,14 +231,18 @@ return {
 	--for making types
 	--StatReqs = debug.getupvalue(require(ReplicatedStorage.StatReqs).Get, 1) :: Types.StatReqs,
 
+	EggTypes = debug.getupvalue(require(ReplicatedStorage.EggTypes).Get, 1) :: Types.EggTypes,
+
 	--for quests
-	Collectors = debug.getupvalue(require(ReplicatedStorage.Collectors).SyncStats, 1) :: Types.Collectors,
-	NPCData = debug.getupvalue(require(ReplicatedStorage.NPCs).Get, 1) :: Types.Npcs,
-	NPCs = require(ReplicatedStorage.NPCs),
+	Collectors = debug.getupvalue(require(ReplicatedStorage.Collectors).Get, 1) :: Types.Collectors,
+	NPCData = debug.getupvalue(NPCs.Get, 1) :: Types.Npcs,
 	QuestData = debug.getupvalue(Quests.Get, 1) :: Types.Quests,
+
+	GetNextEventPhase = GetNextEventPhase,
+	ResolveOverrideEvent = ResolveOverrideEvent,
 	QuestProgress = QuestProgress,
 
 	--for antilag
-	LocalBees = (require(LocalAnimation.LocalBees) :: any).UpdateAppearance,
+	LocalBees = LocalBees,
 	UpdateFieldBoostParticles = require(ReplicatedStorage.LocalFlowerTools).UpdateFieldBoostParticles,
 }

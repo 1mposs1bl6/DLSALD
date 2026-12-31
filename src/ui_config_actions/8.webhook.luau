@@ -9,4 +9,4 @@ OnChange("dashboard_copy", function()
 	notify("Dashboard", "Copied the link!")
 end)
 
-return true
+return nil

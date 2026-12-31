@@ -14,6 +14,7 @@
 						"src/types.luau": true,
 						".gitattributes": true,
 						".gitignore": true,
+						".gitmodules": true,
 						".luaurc": true,
 						"CONTRIBUTING.md": true,
 						"darklua.dev.json": true,
@@ -28,7 +29,9 @@
 					},
 					"search.exclude": {
 						"priv/backup/": true,
-						"priv/types_gen/": true
+						"priv/types_gen/": true,
+						"priv/1.0/": true,
+						"priv/1.2/": true
 					}
 				},
 				{
