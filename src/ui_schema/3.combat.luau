@@ -168,10 +168,16 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 	}, { Right = true }),
 
 	UI.Folder("Ant Challenge", {
-		UI.Switch("Auto Ant Challenge", "ant", false),
-		UI.Switch("Auto Buy Ant Pass", "ant_buy_pass", false),
+		UI.Switch("Auto Ant Challenge", "ant", false, {
+			Tooltip = "Starts it whenever you have an Ant Pass. To only do it for quests, use Farm Ants in Quests instead.",
+		}),
+		UI.Switch("Auto Buy Ant Pass", "ant_buy_pass", false, {
+			Tooltip = "Pays 10 Tickets for every Ant Pass when you have none and the free dispenser isn't ready.",
+		}),
 		UI.Switch("Auto Ant Amulet", "amulet_ant", false),
-		UI.Switch("Auto Keep Old", "amulet_ant_old", false),
+		UI.Switch("Auto Keep Old", "amulet_ant_old", false, {
+			Tooltip = "Always keeps your old Ant Amulet after a challenge. Otherwise you have to choose before the next one starts.",
+		}),
 		UI.Button("Configure Amulet", "amulet_ant_open"),
 	}, { Right = true }),
 

@@ -29,6 +29,8 @@ const MEMORY_MATCHES = {
 
 --types in StateQuests.Priority that are done by this task
 const SUPPORTED: { [string]: boolean? } = {
+	--done by the ant_challenge task
+	Ant = true,
 	Anomaly = true,
 	Feed = true,
 	Items = true,

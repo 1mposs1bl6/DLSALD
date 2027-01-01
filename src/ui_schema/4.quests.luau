@@ -69,7 +69,9 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 			Tooltip = "Honey, tokens and items that drop while farming, like snowflakes and treats.",
 		}),
 		UI.Switch("Farm Mobs", "quest_mobs", true),
-		UI.Switch("Farm Ants", "quest_ants", false, { Tooltip = "This uses the settings in Combat > Ant Challenge" }),
+		UI.Switch("Farm Ants", "quest_ants", false, {
+			Tooltip = "Does the Ant Challenge while a quest needs ants or pollen from their field. This uses the settings in Combat > Ant Challenge.",
+		}),
 		UI.Switch("Farm Rage Tokens", "quest_rage_tokens", true),
 		UI.Switch("Farm Puffshrooms", "quest_puffs", true),
 
