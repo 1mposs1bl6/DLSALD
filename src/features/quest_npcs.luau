@@ -4,7 +4,6 @@ const Context = State.Context
 const StateConfig = require("@s/core/config").State
 
 const Services = require("@s/services")
-const Player = Services.LocalPlayer
 const ReplicatedStorage = Services.ReplicatedStorage
 const WaitWhile = Services.WaitWhile
 
@@ -16,9 +15,7 @@ const Movement = require("@s/movement")
 const GetPath = require("@s/movement/pathfinding").GetPath
 
 const IsPicked = require("@s/features/xmas_quests").IsPicked
-const DialogFeature = require("@s/features/dialog")
-const DoDialog = DialogFeature.Run
-const Dialog = DialogFeature.Gui
+const TalkTo = require("@s/features/npc_talk")
 
 export type NpcJob = {
 	Name: string,
@@ -397,27 +394,12 @@ const function Talk(job: NpcJob): boolean
 		return false
 	end
 
-	Remotes.Button("NPCs", nil, Player, job.Npc)
-
-	const opened = WaitWhile(function()
-		return not Context.Cancelled and not Dialog.Visible
-	end, 4)
-
+	const result = TalkTo(job.Npc, if job.Action == "Present" then "Give Present" else nil)
 	if Context.Cancelled then
 		return false
 	end
 
-	if not opened then
-		failed(name)
-		return false
-	end
-
-	const ok = DoDialog(if job.Action == "Present" then "Give Present" else nil)
-	if Context.Cancelled then
-		return false
-	end
-
-	if not ok then
+	if not result.Finished then
 		failed(name)
 		return false
 	end

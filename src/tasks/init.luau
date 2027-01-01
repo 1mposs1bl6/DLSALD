@@ -36,6 +36,8 @@ end
 const function run_task(data: Types.Task, fallback: boolean): (boolean | string)?
 	Context.Cancelled = nil
 	Context.Cancelled2 = nil
+	--in case the last task had an error while talking
+	State.Talking = nil
 
 	if fallback then
 		State.Task2 = data

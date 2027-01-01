@@ -14,6 +14,8 @@ const Dialog = Player.PlayerGui.ScreenGui.NPC
 const DialogFeature = require("@s/features/dialog")
 const DoDialog = DialogFeature.Run
 const StickBug = require("@s/features/stickbug")
+const RBC = require("@s/features/rbc")
+const Cache = require("@s/remotes").Cache
 
 const STALL_COOLDOWN = 15
 local next_dialog, next_match = 0, 0
@@ -39,14 +41,18 @@ Manager.Add("menus", function(context)
 			Quests.Reset()
 
 			--the player can also open this, or another task stopped us while talking to him
-			const option = if DialogFeature.GetNpcName() == "Stick Bug" then StickBug.GetOpenOption() else nil
-			if option then
+			const npc = DialogFeature.GetNpcName()
+			const stickbug = if npc == "Stick Bug" then StickBug.GetOpenOption() else nil
+			const rbc = if npc == "Robo Bear" then RBC.GetOpenOption(Cache()) else nil
+			if stickbug then
 				StickBug.Challenge.Own = true
 			end
 
-			const ok, picked = DoDialog(option)
-			if option and not picked then
+			const ok, picked = DoDialog(stickbug or rbc)
+			if stickbug and not picked then
 				StickBug.Challenge.Own = false
+			elseif rbc and picked then
+				RBC.State.PickedTime = os.clock()
 			end
 
 			if Context.Cancelled then

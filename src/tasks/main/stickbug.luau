@@ -26,8 +26,8 @@ const Materials = require("@s/features/materials").Run
 const QuestNpcs = require("@s/features/quest_npcs")
 const StickBug = require("@s/features/stickbug")
 
+const Talk = require("@s/features/npc_talk")
 const DialogFeature = require("@s/features/dialog")
-const DoDialog = DialogFeature.Run
 const Dialog = DialogFeature.Gui
 const ScreenGui = Player.PlayerGui.ScreenGui
 
@@ -151,24 +151,10 @@ end
 
 --- Returns true if the challenge started
 const function talk(npc: Instance, entry: Types.StickBugEntry): boolean
-	Remotes.Button("NPCs", nil, Player, npc)
-
-	const opened = WaitWhile(function()
-		return not Context.Cancelled and not Dialog.Visible
-	end, 4)
-
-	if not opened or Context.Cancelled then
+	const result = Talk(npc, StickBug.OPTIONS[entry], if entry == "Paid" then answer_question else nil)
+	if Context.Cancelled or not result.Opened then
 		return false
-	end
-
-	if entry == "Paid" then
-		task.spawn(answer_question)
-	end
-
-	const _, picked = DoDialog(StickBug.OPTIONS[entry])
-	if Context.Cancelled then
-		return false
-	elseif not picked then
+	elseif not result.Picked then
 		report_dialog()
 		return false
 	end

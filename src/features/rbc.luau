@@ -17,6 +17,8 @@ export type RBCState = {
 	Phase: RBCPhase?,
 	--- os.clock() of when the game last showed the step
 	PhaseTime: number,
+	--- When the menus task picked the option which opens the window
+	PickedTime: number,
 	Options: { any },
 
 	QuestRerolls: number,
@@ -26,8 +28,15 @@ export type RBCState = {
 	Bought: { [string]: boolean? },
 }
 
+--- Start of the texts of the dialog options
+const OPTIONS = {
+	Start = "Spend 1 Robo Pass",
+	Round = "Start Round",
+}
+
 const State: RBCState = {
 	PhaseTime = 0,
+	PickedTime = -math.huge,
 	Options = {},
 
 	QuestRerolls = 0,
@@ -39,6 +48,7 @@ const State: RBCState = {
 const function SetPhase(phase: RBCPhase?, options: { any }?)
 	State.Phase = phase
 	State.PhaseTime = os.clock()
+	State.PickedTime = -math.huge
 	State.Options = options or {}
 end
 
@@ -56,6 +66,19 @@ end
 const function IsRunning(challenge: Types.RBCChallenge): boolean
 	const state = challenge.RoundState
 	return state ~= nil and state ~= false and state ~= "Complete" and state ~= "Lost"
+end
+
+--- Option to pick if their dialog is already open, for example if the player opened it
+const function GetOpenOption(data: Types.ClientStatCache): string?
+	if not StateConfig.rbc_enabled then
+		return nil
+	end
+
+	const challenge = GetChallenge(data)
+	if challenge then
+		return if IsRunning(challenge) then nil else OPTIONS.Round
+	end
+	return if (data.Eggs.RoboPass or 0) > 0 then OPTIONS.Start else nil
 end
 
 --- The round being played or the next one if it's finished
@@ -306,6 +329,9 @@ return {
 	State = State,
 	SetPhase = SetPhase,
 	ResetRound = ResetRound,
+
+	OPTIONS = OPTIONS,
+	GetOpenOption = GetOpenOption,
 
 	GetChallenge = GetChallenge,
 	IsRunning = IsRunning,

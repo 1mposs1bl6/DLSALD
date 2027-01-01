@@ -25,15 +25,17 @@ const QuestNpcs = require("@s/features/quest_npcs")
 const RBC = require("@s/features/rbc")
 const StateRBC = RBC.State
 
-const DialogFeature = require("@s/features/dialog")
-const DoDialog = DialogFeature.Run
-const Dialog = DialogFeature.Gui
+const Talk = require("@s/features/npc_talk")
+const LastDialog = require("@s/features/dialog").Last
 
 const ROBO_BEAR = "Robo Bear"
 
 --the same delay the game has before its buttons work
 const CHOICE_DELAY = 0.6
 const CHOICE_RETRY = 4
+
+--how long the next window can take after an option was picked
+const WINDOW_TIMEOUT = 15
 
 const MAX_FAILS = 4
 const FAIL_COOLDOWN = 120
@@ -55,6 +57,7 @@ local answered: number?
 local answered_at = 0
 
 local last_notice: string?
+local last_problem: string?
 
 --- Says why it's waiting, only once until something changes
 const function notice(message: string)
@@ -80,6 +83,20 @@ const function failed(): boolean
 		return wait_and_farm("Couldn't talk to Robo Bear, trying again in 2 minutes", FAIL_COOLDOWN)
 	end
 	return false
+end
+
+--- Says why the option couldn't be picked, only once until something changes
+const function report_dialog()
+	const problem = if LastDialog.Error
+		then `clicking failed: {LastDialog.Error}`
+		elseif LastDialog.Answers then `couldn't pick the option, their answers were: {LastDialog.Answers}`
+		else nil
+
+	if problem and problem ~= last_problem then
+		last_problem = problem
+		const console = assert(State.Console)
+		console.Warn("Robo Bear Challenge:", problem)
+	end
 end
 
 --- Returns false if it was cancelled or failed
@@ -119,34 +136,27 @@ const function talk(option: string, data: Types.ClientStatCache): boolean
 	if not go_to(platform.Position, ROBO_BEAR) then
 		return if Context.Cancelled then false else failed()
 	end
-	Remotes.Button("NPCs", nil, Player, npc)
-
-	const opened = WaitWhile(function()
-		return not Context.Cancelled and not Dialog.Visible
-	end, 4)
-
-	if Context.Cancelled then
-		return false
-	elseif not opened then
-		return failed()
-	end
 
 	--during Beesmas they first give their quest, or open with other text and an option for presents
 	--so only the option matters, not what they say
-	const _, picked = DoDialog(option)
+	const result = Talk(npc, option)
 	if Context.Cancelled then
 		return false
-	elseif not picked then
+	elseif not result.Picked then
+		report_dialog()
 		return failed()
 	end
 
-	const started = WaitWhile(function()
+	WaitWhile(function()
 		return not Context.Cancelled and not StateRBC.Phase
-	end, 15)
+	end, WINDOW_TIMEOUT)
 
-	if started and not Context.Cancelled then
+	--the window freezes the player, so this is also cancelled when it worked
+	if StateRBC.Phase then
 		fails = 0
 		last_notice = nil
+		last_problem = nil
+		console.Log(if option == RBC.OPTIONS.Start then "Started Robo Bear's Challenge" else "Started the next round")
 		return false
 	end
 	return if Context.Cancelled then false else failed()
@@ -339,6 +349,11 @@ Manager.Add("rbc", function(context)
 		return play_round(context, challenge, data)
 	end
 
+	--the menus task already picked the option in their dialog
+	if os.clock() - StateRBC.PickedTime < WINDOW_TIMEOUT then
+		return false
+	end
+
 	if os.clock() < next_talk then
 		--stay close to Robo Bear for a quick retry
 		return fails == 0
@@ -346,7 +361,7 @@ Manager.Add("rbc", function(context)
 
 	if challenge then
 		equip(RBC.GetRound(challenge))
-		return if Context.Cancelled then false else talk("Start Round", data)
+		return if Context.Cancelled then false else talk(RBC.OPTIONS.Round, data)
 	end
 
 	if not table.find(data.Quests.Completed, "Robo1") then
@@ -355,13 +370,13 @@ Manager.Add("rbc", function(context)
 		return if Context.Cancelled then false else wait_and_farm("No Robo Pass, farming until you have one", 15)
 	end
 
-	return talk("Spend 1 Robo Pass", data)
+	return talk(RBC.OPTIONS.Start, data)
 end)
 
 const function refresh()
 	const enabled = StateConfig.rbc_enabled
 	next_talk, fails = 0, 0
-	last_notice = nil
+	last_notice, last_problem = nil, nil
 
 	if enabled then
 		for id, name in UNSUPPORTED do

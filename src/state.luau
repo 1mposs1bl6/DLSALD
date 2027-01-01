@@ -107,6 +107,8 @@ export type State = {
 	Task1: Types.Task?,
 	Task2: Types.Task?,
 	Status: string?,
+	--- A task opened an npc dialog itself and is going through it
+	Talking: boolean?,
 
 	Field: BasePart?,
 	FieldPosition: Vector3?,
