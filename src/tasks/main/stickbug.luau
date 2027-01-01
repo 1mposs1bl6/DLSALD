@@ -34,10 +34,6 @@ const ScreenGui = Player.PlayerGui.ScreenGui
 const NPC_NAME = "Stick Bug"
 const TRANSLATOR = { { Type = "Have Flags", Flags = { "StickBugTranslated" } } }
 
---text of his options
-const FREE_OPTION = "Use free entry"
-const PAID_OPTION = "Pay 50 Tickets"
-
 --he gives his quest and asks for presents before he shows the options
 const MAX_TALKS = 4
 const MAX_FAILS = 3
@@ -71,6 +67,7 @@ const FULL_BAG = 99
 local next_try = 0
 local fails = 0
 local last_notice: string?
+local last_problem: string?
 local status: string?
 
 --last field where we fought him, until the loot at the end is collected
@@ -137,6 +134,21 @@ const function answer_question()
 	end
 end
 
+--- Says what went wrong in the dialog, only once until something changes
+const function report_dialog()
+	const info = DialogFeature.Last
+	const problem = if info.Error
+		then `clicking failed: {info.Error}`
+		elseif info.Answers then `couldn't pick the entry, his answers were: {info.Answers}`
+		else nil
+
+	if problem and problem ~= last_problem then
+		last_problem = problem
+		const console = assert(State.Console)
+		console.Warn("Stick Bug Challenge:", problem)
+	end
+end
+
 --- Returns true if the challenge started
 const function talk(npc: Instance, entry: Types.StickBugEntry): boolean
 	Remotes.Button("NPCs", nil, Player, npc)
@@ -153,8 +165,11 @@ const function talk(npc: Instance, entry: Types.StickBugEntry): boolean
 		task.spawn(answer_question)
 	end
 
-	const _, picked = DoDialog(if entry == "Paid" then PAID_OPTION else FREE_OPTION)
-	if not picked or Context.Cancelled then
+	const _, picked = DoDialog(StickBug.OPTIONS[entry])
+	if Context.Cancelled then
+		return false
+	elseif not picked then
+		report_dialog()
 		return false
 	end
 
@@ -243,6 +258,7 @@ const function start(entry: Types.StickBugEntry, data: Types.ClientStatCache): b
 	if started then
 		fails = 0
 		last_notice = nil
+		last_problem = nil
 		return false
 	end
 	return failed("couldn't start it at Stick Bug")
@@ -421,6 +437,7 @@ Config.OnChange("stickbug", function()
 	next_try = 0
 	fails = 0
 	last_notice = nil
+	last_problem = nil
 
 	const t1 = State.Task1
 	if not StateConfig.stickbug and t1 and t1.Name == "stickbug" then

@@ -8,6 +8,7 @@ const Services = require("@s/services")
 const HttpService = Services.HttpService
 const Player = Services.LocalPlayer
 
+const Remotes = require("@s/remotes")
 const Field = require("@s/movement/field")
 const FieldAvailable = require("@s/features/field_available")
 const Bucket = require("@s/listeners/state").Items.StickBug
@@ -24,6 +25,12 @@ const TICKET_COST = 50
 
 const BOSS_NAME = "Stick Bug"
 const TOTEM_NAME = "Defense Totem"
+
+--parts of the text of his options
+const OPTIONS: { [StickBugEntry]: string } = {
+	Free = "free entry",
+	Paid = "Pay 50 Tickets",
+}
 
 export type StickBugEntry = "Free" | "Paid"
 
@@ -132,6 +139,15 @@ end
 --- If anyone's challenge is running
 const function IsActive(): boolean
 	return os.clock() < Challenge.EndTime or get_boss() ~= nil
+end
+
+--- Option to pick if his dialog is already open, for example if the player opened it.
+--- Never the one for tickets
+const function GetOpenOption(): string?
+	if not StateConfig.stickbug or IsActive() then
+		return nil
+	end
+	return if GetEntry(Remotes.Cache()) == "Free" then OPTIONS.Free else nil
 end
 
 const function get_root(instance: Instance?): BasePart?
@@ -291,6 +307,8 @@ return {
 	PaidToday = PaidToday,
 	AddPaid = AddPaid,
 	GetEntry = GetEntry,
+	GetOpenOption = GetOpenOption,
+	OPTIONS = OPTIONS,
 
 	IsActive = IsActive,
 	Find = Find,

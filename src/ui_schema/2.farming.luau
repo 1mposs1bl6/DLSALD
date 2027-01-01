@@ -75,6 +75,17 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 
 		UI.Folder("Badges", {
 			UI.Switch("Farm Badges", "badges", false),
+			UI.Switch("Farm Lowest Pollen Badge", "badges_low", false, {
+				Tooltip = "For guiding alts: farms the allowed field you've collected the least pollen from. Guiding Stars go to one of the 5 fields with the least pollen. Stops when no other field has less than the one in Stop At Field, and then farms your normal field. Quests come first.",
+			}),
+			UI.Dropdown("Stop At Field", "badges_low_stop", nil, "None", {
+				Field = true,
+				Start = "None",
+				Width = 250,
+				Indent = true,
+				Values = Field.List,
+			}),
+			UI.Slider("Min Minutes In A Field", "badges_low_stay", 1, 60, 10, { Indent = true }),
 			UI.Dropdown(
 				"Allowed Badges",
 				"badges_bl",

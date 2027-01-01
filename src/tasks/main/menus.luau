@@ -11,7 +11,9 @@ const MemoryMatch = require("@s/features/memory_match")
 const MinigameLayer = Player.PlayerGui.ScreenGui.MinigameLayer
 
 const Dialog = Player.PlayerGui.ScreenGui.NPC
-const DoDialog = require("@s/features/dialog").Run
+const DialogFeature = require("@s/features/dialog")
+const DoDialog = DialogFeature.Run
+const StickBug = require("@s/features/stickbug")
 
 const STALL_COOLDOWN = 15
 local next_dialog, next_match = 0, 0
@@ -35,7 +37,17 @@ Manager.Add("menus", function(context)
 	if Dialog.Visible then
 		if os.clock() >= next_dialog then
 			Quests.Reset()
-			const ok = DoDialog()
+
+			--the player can also open this, or another task stopped us while talking to him
+			const option = if DialogFeature.GetNpcName() == "Stick Bug" then StickBug.GetOpenOption() else nil
+			if option then
+				StickBug.Challenge.Own = true
+			end
+
+			const ok, picked = DoDialog(option)
+			if option and not picked then
+				StickBug.Challenge.Own = false
+			end
 
 			if Context.Cancelled then
 				return false
