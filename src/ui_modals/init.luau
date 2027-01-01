@@ -22,6 +22,11 @@ return {
 		"Will always collect if smiley expires in less than 6 seconds"
 	),
 
+	CogAmulet = CreateSettings(
+		require("@s/ui_modals/schema/cog_amulet"),
+		"Turn on every buff you're fine with. The new amulet needs one of them from each group, groups with nothing on don't matter.",
+		true
+	),
 	RBCUpgrades = CreateSwitchList(
 		require("@s/ui_modals/schema/rbc_upgrades"),
 		"Only buys the upgrades which are on here, in any round you don't skip."
@@ -33,6 +38,7 @@ return {
 
 	Schemas = {
 		require("@s/ui_modals/schema/blooms"),
+		require("@s/ui_modals/schema/cog_amulet"),
 		require("@s/ui_modals/schema/duped_tokens"),
 		require("@s/ui_modals/schema/farm_priorities"),
 		require("@s/ui_modals/schema/lobs"),

@@ -31,9 +31,22 @@ export type BeeFile = {
 --- Honeycomb.x1.y1
 export type HoneycombData = { [string]: { [string]: BeeFile? }? }
 
+export type AmuletMod = {
+	read Type: string,
+	read Value: number,
+	read Params: { read Color: string?, read Tag: string? }?,
+}
+
+export type Amulet = {
+	--- Name with the tier
+	read Type: string,
+	read Mods: { AmuletMod },
+}
+
 export type ClientStatCache = {
 	Abilities: { [string]: AbilityData? },
 	Accessories: { string },
+	Amulets: { [string]: Amulet? }?,
 	Collectors: { string },
 	Eggs: CacheNumberMap,
 	EquippedParachute: string,

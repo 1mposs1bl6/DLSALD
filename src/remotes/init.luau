@@ -155,6 +155,12 @@ const function CloseRBCPrompt()
 	SecureCall((require(music) :: any).SetClientOverrideSong, music, nil)
 end
 
+--- The window with the amulet you can take
+const function CloseRewards()
+	const gui = ReplicatedStorage.Gui.RewardsPopUp
+	SecureCall((require(gui) :: any).Close, gui)
+end
+
 const function GetNextEventPhase(name: string, data: Types.ClientStatCache): (number?, string?)
 	return SecureCall(NPCs.GetNextEventPhase, ReplicatedStorage.NPCs, name, data)
 end
@@ -201,6 +207,9 @@ return {
 	LobPath = (if ReplicatedStorage:FindFirstChild("LobPath")
 		then require(ReplicatedStorage.LobPath)
 		else nil) :: Types.LobPath?,
+
+	--for amulets
+	CloseRewards = CloseRewards,
 
 	--for rbc
 	CloseRBCPrompt = CloseRBCPrompt,

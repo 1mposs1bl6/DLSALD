@@ -1,5 +1,6 @@
 const UI = require("@s/ui_schema/builder")
 const Field = require("@s/movement/field")
+const CogAmulet = require("@s/utils/constants/cog_amulet")
 
 return UI.Tab("RBC", "rbxassetid://113324128574355", {
 	UI.Folder("Robo Bear Challenge", {
@@ -29,7 +30,9 @@ return UI.Tab("RBC", "rbxassetid://113324128574355", {
 		UI.Slider("Minimum Round (Precision)", "rbc_precise_min", 1, 15, 5),
 		UI.Switch("Reroll Bees For Digital", "rbc_reroll_bees", false),
 		UI.Slider("Maximum Rerolls (Bees)", "rbc_reroll_bees_max", 0, 5, 2),
-		UI.Switch("Kill Gold Cogmowers", "rbc_gold_cog", true),
+		UI.Switch("Kill Gold Cogmowers", "rbc_gold_cog", true, {
+			Tooltip = "Goes to them before farming, for up to 90 seconds in a round, and collects the Cogs they drop",
+		}),
 		UI.Slider("Maximum Round (Gold Cog)", "rbc_gold_cog_max", 1, 22, 6),
 		UI.Switch("Auto Use Materials", "rbc_materials", false),
 		UI.Button("Configure Materials (RBC)", "rbc_materials_open"),
@@ -136,8 +139,13 @@ return UI.Tab("RBC", "rbxassetid://113324128574355", {
 	}, { Right = true }),
 
 	UI.Folder("Amulet Settings", {
-		UI.Switch("Auto Cog Amulet", "amulet_cog", false),
-		UI.Switch("Auto Keep Old", "amulet_cog_old", false),
+		UI.Switch("Auto Cog Amulet", "amulet_cog", false, {
+			Tooltip = "Equips the new amulet after a run if it fits your settings and is better than yours. Never takes a lower tier.",
+		}),
+		UI.Switch("Auto Keep Old", "amulet_cog_old", false, {
+			Tooltip = "Keeps your amulet when the new one isn't equipped. Otherwise you have to choose before the next run starts.",
+		}),
+		UI.Dropdown("Minimum Tier", CogAmulet.TIER_ID, CogAmulet.TIERS, "Bronze"),
 		UI.Button("Configure Amulet (Cog)", "amulet_cog_open"),
 	}, { Right = true }),
 })

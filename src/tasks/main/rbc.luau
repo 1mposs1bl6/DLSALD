@@ -22,6 +22,8 @@ const Equip = require("@s/features/equipment").Equip
 const Materials = require("@s/features/materials")
 const QuestNpcs = require("@s/features/quest_npcs")
 
+const Amulets = require("@s/features/amulets")
+const Cogmowers = require("@s/features/cogmowers")
 const RBC = require("@s/features/rbc")
 const StateRBC = RBC.State
 
@@ -45,7 +47,6 @@ const UNSUPPORTED: { [string]: string } = {
 	rbc_precise = "Maintain 10x Precision",
 	rbc_boosters = "Auto Boosters",
 	rbc_stacker = "Auto Sticker Stacker",
-	amulet_cog = "Auto Cog Amulet",
 }
 
 local next_talk = 0
@@ -227,7 +228,8 @@ const function choose(phase: Types.RBCPhase, data: Types.ClientStatCache)
 		Event.RoboBearClaimRewards()
 		Remotes.CloseRBCPrompt()
 		RBC.SetPhase(nil)
-		next_talk = now + 5
+		--the new amulet needs a moment to arrive
+		next_talk = now + 8
 
 		const console = assert(State.Console)
 		console.Log("Finished Robo Bear's Challenge")
@@ -282,12 +284,18 @@ const function play_round(
 	const now = os.clock()
 
 	const quit = StateConfig.rbc_quit_at_round and challenge.Round >= StateConfig.rbc_disable_at_round_min
-	if quit or RBC.IsComplete(quest, progress) then
+	const done = quit or RBC.IsComplete(quest, progress)
+	if done then
 		if now - answered_at >= CHOICE_RETRY then
 			answered_at = now
 			--true ends the whole challenge, like the quit button
 			Event.RoboBearRoundEnd(quit)
 		end
+	end
+
+	--a round with Cogmowers can only be finished by killing them, so they go before farming
+	if not done and Cogmowers.Hunt(challenge, progress) then
+		return false
 	end
 
 	const field = RBC.GetField(quest, progress)
@@ -357,6 +365,11 @@ Manager.Add("rbc", function(context)
 	if os.clock() < next_talk then
 		--stay close to Robo Bear for a quick retry
 		return fails == 0
+	end
+
+	--a new run could replace the amulet, the amulet task answers this if it can
+	if not challenge and Amulets.GetWindow("Cog Amulet") then
+		return wait_and_farm("choose a Cog Amulet first, or turn on Auto Keep Old", 5)
 	end
 
 	if challenge then

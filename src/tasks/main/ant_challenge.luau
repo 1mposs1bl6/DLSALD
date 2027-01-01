@@ -11,13 +11,13 @@ const Services = require("@s/services")
 const Player = Services.LocalPlayer
 const RunService = Services.RunService
 const WaitWhile = Services.WaitWhile
-const ScreenGui = Player.PlayerGui.ScreenGui
 
 const Remotes = require("@s/remotes")
 const Movement = require("@s/movement")
 const Walk = require("@s/movement/walk")
 const GetPath = require("@s/movement/pathfinding").GetPath
 
+const Amulets = require("@s/features/amulets")
 const Ants = require("@s/features/ants")
 const Quests = require("@s/features/quests")
 const Toys = require("@s/features/toys")
@@ -169,13 +169,7 @@ end
 
 --- The window where you choose an amulet after the challenge
 const function get_window(): any
-	const window: any = ScreenGui:FindFirstChild("RewardsPopUp")
-	if not window or not window.Visible then
-		return nil
-	end
-
-	const frame = window.AmuletFrame
-	return if frame.InfoNew.Text ~= "" and string.find(frame.Title.Text, "Ant Amulet", 1, true) then window else nil
+	return Amulets.GetWindow("Ant Amulet")
 end
 
 --- Returns true if the player still has to choose
@@ -185,26 +179,10 @@ const function choose_amulet(): boolean
 		return false
 	end
 
-	if StateConfig.amulet_ant_old and window.AmuletFrame.InfoOld.Text ~= "None" then
-		--it ignores clicks at first
-		task.wait(0.7)
-
-		for _, connection in getconnections(window.NoButton.MouseButton1Click) do
-			const fn = connection.Function
-			if fn then
-				Remotes.SecureCall(fn, Services.ReplicatedStorage.Gui.RewardsPopUp)
-			end
-		end
-
-		WaitWhile(function()
-			return window.Visible
-		end, 2)
-
-		if not window.Visible then
-			const console = assert(State.Console)
-			console.Log("Kept the old Ant Amulet")
-			return false
-		end
+	if StateConfig.amulet_ant_old and Amulets.HasOld(window) and Amulets.KeepOld(window) then
+		const console = assert(State.Console)
+		console.Log("Kept the old Ant Amulet")
+		return false
 	end
 
 	return true

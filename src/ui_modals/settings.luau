@@ -16,7 +16,8 @@ const function set_value(id: string, value: Types.ConfigValue, silent: boolean?)
 	Config.Set(id, value, silent)
 end
 
-return function(schema: Types.SchemaTab, note: string?)
+--- `titles`: shows the name of every folder above its settings
+return function(schema: Types.SchemaTab, note: string?, titles: boolean?)
 	local modal_instance: Frame?
 
 	return function(library: Types.UI)
@@ -52,6 +53,10 @@ return function(schema: Types.SchemaTab, note: string?)
 					label.AutomaticSize = Enum.AutomaticSize.Y
 					label.TextWrapped = true
 				end
+			end
+
+			if titles then
+				CreateLabel(group, folder.Title)
 			end
 
 			for _, item in children do

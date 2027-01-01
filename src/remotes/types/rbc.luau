@@ -46,6 +46,20 @@ export type RBCUpgrades = {
 	},
 }
 
+--- Made by ReplicatedStorage.LocalAnimation.LocalCogmowers
+export type MowerEntity = {
+	read Alive: boolean,
+	read Moving: boolean,
+	read Pos: Vector3,
+	read PosNext: Vector3?,
+	read Movespeed: number,
+}
+
+export type MowerInstance = {
+	read Entity: MowerEntity?,
+	read Model: Model,
+}
+
 export type BeeTypes = {
 	read Get: (self: BeeTypes, name: string) -> { read ColorType: string? }?,
 }

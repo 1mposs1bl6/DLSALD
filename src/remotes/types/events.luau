@@ -30,6 +30,7 @@ export type Events = {
 	RoboBearRoundStart: () -> (),
 	RoboBearRoundEnd: (quit: boolean) -> (),
 	RoboBearClaimRewards: () -> (),
+	ClientAcceptAmulet: (group: string, name: string, description: string) -> (),
 
 	-- RemoteFunctions
 	WindShrineDonation: (item: string, amount: number) -> (),
