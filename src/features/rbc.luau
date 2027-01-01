@@ -8,6 +8,7 @@ const FieldNames = Field.FieldNames
 const BestField = require("@s/features/best_field")
 
 const Remotes = require("@s/remotes")
+const UpgradePrefix = require("@s/utils/constants/rbc_upgrades").ConfigPrefix
 
 export type RBCPhase = "Quest" | "Bee" | "Upgrade" | "End"
 
@@ -85,6 +86,9 @@ const function get_quest_score(quest: Types.RBCQuest, round: number): number
 			if not StateConfig.convert_honey or highest_cogs and not StateConfig.rbc_cog_convert then
 				score -= 500
 			end
+		elseif v.Type == "Collect Goo" and StateConfig.rbc_goo_method == "Passive" then
+			--hard to finish without gumdrops
+			score -= 200
 		end
 	end
 
@@ -187,7 +191,9 @@ const function ChooseBee(
 	return best, reroll
 end
 
-const function get_upgrade_score(name: string, level: number): number
+const RARITIES: { [string]: number? } = { Common = 1, Rare = 2, Epic = 3, Legendary = 4 }
+
+const function get_upgrade_score(name: string, level: number, round: number): number
 	if StateConfig.rbc_homepage and name == "Homepage" and level < StateConfig.rbc_homepage_min then
 		return 1000
 	end
@@ -195,6 +201,17 @@ const function get_upgrade_score(name: string, level: number): number
 	const upgrade = Remotes.RBCUpgrades.GetUpgrades()[name]
 	if not upgrade or upgrade.MaxStacks and level >= upgrade.MaxStacks then
 		return 0
+	end
+
+	const id = UpgradePrefix(name)
+	if StateConfig.rbc_upgrades and Values[id] == true then
+		const max = Values[id .. "_max"]
+		const skip = Values[id .. "_bl"]
+
+		if type(max) == "number" and level >= max or type(skip) == "table" and skip[`Round {round}`] then
+			return 0
+		end
+		return (if Values[id .. "_prio"] == true then 500 else 10) + (RARITIES[upgrade.Rarity or ""] or 0)
 	end
 
 	local score = 0
@@ -231,7 +248,7 @@ const function ChooseUpgrade(
 			continue
 		end
 
-		const score = get_upgrade_score(option[1], levels[option[1]] or 0)
+		const score = get_upgrade_score(option[1], levels[option[1]] or 0, challenge.Round)
 		if score > best_score then
 			best = i
 			best_score = score

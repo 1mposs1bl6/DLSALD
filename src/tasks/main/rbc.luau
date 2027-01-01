@@ -19,7 +19,7 @@ const Movement = require("@s/movement")
 const GetPath = require("@s/movement/pathfinding").GetPath
 
 const Equip = require("@s/features/equipment").Equip
-const Materials = require("@s/features/materials").Run
+const Materials = require("@s/features/materials")
 const QuestNpcs = require("@s/features/quest_npcs")
 
 const RBC = require("@s/features/rbc")
@@ -41,10 +41,8 @@ const FAIL_COOLDOWN = 120
 --options in the menu which aren't made yet
 const UNSUPPORTED: { [string]: string } = {
 	rbc_precise = "Maintain 10x Precision",
-	rbc_materials = "Auto Use Materials",
 	rbc_boosters = "Auto Boosters",
 	rbc_stacker = "Auto Sticker Stacker",
-	rbc_upgrades = "Buy Custom Upgrades",
 	amulet_cog = "Auto Cog Amulet",
 }
 
@@ -287,10 +285,15 @@ const function play_round(
 		Field.Set(field, true)
 	end
 
-	if quest and StateConfig.rbc_goo_method == "Gumdrops" and Field.Find(State.Root.Position) == field then
+	const in_field = Field.Find(State.Root.Position) == field
+	if in_field then
+		Materials.RunRBC(challenge.Round, data)
+	end
+
+	if quest and StateConfig.rbc_goo_method == "Gumdrops" and in_field then
 		for i, v in quest.Tasks do
 			if v.Type == "Collect Goo" and progress[i] and progress[i][1] < 1 then
-				Materials(context, { Skip = true, Gumdrops = true })
+				Materials.Run(context, { Skip = true, Gumdrops = true })
 				break
 			end
 		end

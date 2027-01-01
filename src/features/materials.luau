@@ -68,6 +68,10 @@ for i, material in List do
 		Pop = prefix .. "_pop",
 		Scorch = prefix .. "_scorch",
 		Gummy = prefix .. "_gummy",
+
+		RBC = "rbc_" .. prefix,
+		RBCInterval = `rbc_{prefix}_interval`,
+		RBCSkip = `rbc_{prefix}_bl`,
 	}
 end
 
@@ -79,6 +83,14 @@ const function has_item_buff(name: Material): boolean
 	end
 
 	return GetBuffInfo(name) ~= nil
+end
+
+const function use_material(name: Material, times: { [string]: number }, now: number)
+	const console = assert(State.Console)
+	console.Log("Using material:", name)
+
+	Remotes.Event.PlayerActivesCommand({ Name = name })
+	times[name] = now
 end
 
 type Options = {
@@ -161,15 +173,40 @@ const function Run(
 		end
 
 		if use then
-			const console = assert(State.Console)
-			console.Log("Using material:", name)
-
-			Remotes.Event.PlayerActivesCommand({ Name = name })
-			times[name] = now
+			use_material(name, times, now)
 		end
 	end
 
 	return true
+end
+
+--- Uses what's turned on in "Configure Materials (RBC)" for this round
+const function RunRBC(round: number, data: Types.ClientStatCache)
+	if not StateConfig.rbc_materials then
+		return
+	end
+
+	const times = data.PlayerActiveTimes
+	const now = workspace:GetServerTimeNow()
+
+	for _, material in materials do
+		if StateConfig[material.RBC] ~= true or (data.Eggs[material.EggType] or 0) <= 0 then
+			continue
+		end
+
+		const skip = StateConfig[material.RBCSkip]
+		if type(skip) == "table" and skip[`Round {round}`] then
+			continue
+		end
+
+		const saved = StateConfig[material.RBCInterval]
+		const interval = if type(saved) == "number" then saved else material.DefaultInterval
+		const last = times[material.Name]
+
+		if not last or now - last >= interval * material.Seconds then
+			use_material(material.Name, times, now)
+		end
+	end
 end
 
 return {
@@ -177,4 +214,5 @@ return {
 	EggType = EggType,
 	ConfigPrefix = ConfigPrefix,
 	Run = Run,
+	RunRBC = RunRBC,
 }

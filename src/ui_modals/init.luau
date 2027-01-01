@@ -1,5 +1,7 @@
 const CreateSettings = require("@s/ui_modals/settings")
 
+const CreateSwitchList = require("@s/ui_modals/switch_list")
+
 return {
 	--no ui schema
 	Changelogs = require("@s/ui_modals/changelogs"),
@@ -20,6 +22,15 @@ return {
 		"Will always collect if smiley expires in less than 6 seconds"
 	),
 
+	RBCUpgrades = CreateSwitchList(
+		require("@s/ui_modals/schema/rbc_upgrades"),
+		"Only buys the upgrades which are on here, in any round you don't skip."
+	),
+	RBCMaterials = CreateSwitchList(
+		require("@s/ui_modals/schema/rbc_materials"),
+		"Only used while farming in a round, never outside of the challenge."
+	),
+
 	Schemas = {
 		require("@s/ui_modals/schema/blooms"),
 		require("@s/ui_modals/schema/duped_tokens"),
@@ -29,6 +40,8 @@ return {
 		require("@s/ui_modals/schema/memory_match"),
 		require("@s/ui_modals/schema/petals"),
 		require("@s/ui_modals/schema/priority_tokens"),
+		require("@s/ui_modals/schema/rbc_materials"),
+		require("@s/ui_modals/schema/rbc_upgrades"),
 		require("@s/ui_modals/schema/smiley"),
 		require("@s/ui_modals/schema/stickers"),
 	},

@@ -40,6 +40,7 @@ export type RBCUpgrades = {
 	read GetUpgrades: () -> {
 		[string]: {
 			read MaxStacks: number?,
+			read Rarity: string?,
 			read BuffMods: { { read Type: string, read Value: number?, read MinValue: number? } }?,
 		}?,
 	},
