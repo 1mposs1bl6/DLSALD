@@ -24,6 +24,7 @@ const QuestNpcs = require("@s/features/quest_npcs")
 
 const Amulets = require("@s/features/amulets")
 const Cogmowers = require("@s/features/cogmowers")
+const Mondo = require("@s/features/mondo")
 const RBC = require("@s/features/rbc")
 const StateRBC = RBC.State
 
@@ -370,6 +371,11 @@ Manager.Add("rbc", function(context)
 	--a new run could replace the amulet, the amulet task answers this if it can
 	if not challenge and Amulets.GetWindow("Cog Amulet") then
 		return wait_and_farm("choose a Cog Amulet first, or turn on Auto Keep Old", 5)
+	end
+
+	--it leaves before a new run would be over, and can't be hurt during one
+	if not challenge and Mondo.GetGoal() then
+		return true
 	end
 
 	if challenge then

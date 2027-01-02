@@ -13,6 +13,7 @@ const Listeners = require("@s/core/listeners")
 const FindField = require("@s/movement/field").Find
 const RefreshWindy = require("@s/features/windy").Refresh
 const RefreshStickBug = require("@s/features/stickbug").Refresh
+const RefreshMondo = require("@s/features/mondo").Refresh
 
 const Mobs = Items.Mob
 const tracked_bosses: { [Instance]: BossKey? } = {}
@@ -55,13 +56,12 @@ const function added(instance: Instance)
 	end
 
 	const name = instance.Name
-	if name == "Mondo Chick (Lvl 8)" then
+	if string.find(name, "Mondo Chick", 1, true) then
 		Items.Mondo = instance
 		EnabledTasks.avoid_mondo = true
 
-		if State.Task1 and EnabledTasks.mondo then
-			Context.Cancelled = true
-		elseif State.Task2 then
+		RefreshMondo()
+		if State.Task2 then
 			Context.Cancelled2 = true
 		end
 

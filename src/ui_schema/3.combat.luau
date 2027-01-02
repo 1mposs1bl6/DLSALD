@@ -153,10 +153,16 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 	}), ]]
 
 	UI.Folder("Mondo Chick", {
-		UI.Switch("Auto Kill Mondo Chick", "mondo", false),
+		UI.Switch("Auto Kill Mondo Chick", "mondo", false, {
+			Tooltip = "Goes to the Mountain Top when it spawns, at every full hour. Needs 25 bees. It can't be hurt during Robo Bear's Challenge, so Auto RBC only waits for it between two runs.",
+		}),
 		UI.Switch("Collect Mondo Chick Loot", "mondo_loot", false),
-		UI.Slider("Time To Kill Mondo Chick At (minutes)", "mondo_time", 1, 15, 15),
-		UI.Switch("Prepare To Kill Mondo Chick", "mondo_prep", false),
+		UI.Slider("Time To Kill Mondo Chick At (minutes)", "mondo_time", 1, 15, 15, {
+			Tooltip = "How many of its 15 minutes are left when you go there. 15 goes right away. It loses health by itself, so less is easier, but gives a weaker blessing.",
+		}),
+		UI.Switch("Prepare To Kill Mondo Chick", "mondo_prep", false, {
+			Tooltip = "Farms on the Mountain Top shortly before it spawns.",
+		}),
 		UI.Slider("Time Before Spawning (seconds)", "mondo_prep_time", 1, 60, 20),
 	}),
 
