@@ -16,13 +16,14 @@ const Farm = require("@s/tasks").Farm
 const CollectLoot = require("@s/features/collect_loot")
 const ClampToField = require("@s/features/clamp_to_field")
 const Runes = require("@s/features/runes")
+const Dodge = require("@s/features/dodge")
 
 const Anomalies = require("@s/features/anomalies")
 const Bamboo = require("@s/features/anomalies/bamboo")
 const Beams = require("@s/features/anomalies/beams")
 const Brambles = require("@s/features/anomalies/brambles")
 
---pollen only counts if it's collected right next to a bramble or shoot
+--pollen only counts if it's collected right next to a shoot
 const FARM_RANGE = 12
 
 --they take about 3 minutes
@@ -60,10 +61,10 @@ const function create_options(): Types.Context
 end
 
 --- Collects pollen near `pos`, or anywhere in the field without it
-const function farm_at(options: Types.Context, pos: Vector3?)
+const function farm_at(options: Types.Context, pos: Vector3?, range: number?)
 	--Brambles start at the edge, where there are no flowers on the other side
 	options.Origin = if pos then ClampToField(pos) else nil
-	options.Range = if pos then FARM_RANGE else nil
+	options.Range = if pos then range or FARM_RANGE else nil
 	options.SkipConvert = GetBagPercentage() < FULL_BAG
 	Farm(options)
 end
@@ -71,6 +72,15 @@ end
 const function play_brambles(folder: Instance): AnomalyStep
 	const options = create_options()
 	local current: Instance?
+	Brambles.Reset()
+
+	--waves, thorns and moving brambles come faster than one step of the farm takes
+	const function watch()
+		const pos = State.Root.Position
+		if Dodge.GetDanger(pos.X, pos.Z, Brambles.GetZones(folder)) > 0 then
+			Context.Cancelled2 = true
+		end
+	end
 
 	return function()
 		const target = Brambles.Find(folder, current)
@@ -79,7 +89,27 @@ const function play_brambles(folder: Instance): AnomalyStep
 
 		summary = `the Rosebud got to level {level}`
 		set_status(`Rosebud lvl {level}: {if target then `clearing a {target.Name}` else "waiting for Brambles"}`)
-		farm_at(options, if target then target.Pos else nil)
+
+		const root, humanoid = State.Root, State.Humanoid
+		const center, size = State.FieldPosition, State.FieldSize
+
+		if center and size and Field.Find(root.Position) == "Rose Field" then
+			const pos = root.Position
+			const zones = Brambles.GetZones(folder)
+
+			if Dodge.GetDanger(pos.X, pos.Z, zones) > 0 then
+				const direction = Brambles.GetDirection(target, pos, humanoid.WalkSpeed, zones, center, size)
+				--the default controls stop us every frame before this
+				RunService.PreRender:Wait()
+				humanoid:Move(direction or Vector3.zero, false)
+				return
+			end
+		end
+
+		options.Avoid = Brambles.GetAvoid(folder)
+		const watcher = RunService.Heartbeat:Connect(watch)
+		farm_at(options, if target then target.Pos else nil, if target then target.Range else nil)
+		watcher:Disconnect()
 	end
 end
 

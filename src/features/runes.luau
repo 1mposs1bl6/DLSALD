@@ -22,6 +22,11 @@ const READY_TEXT = "Activate the Rune"
 const REACH = 13
 const CHECK_INTERVAL = 5
 const PRESS_RETRY = 120
+
+--the game silently ignores it while the rune is still changing or someone else uses it
+const PRESSES = 3
+const PRESS_TIME = 2.5
+const IGNORED_RETRY = 30
 const PATH_RETRY = 600
 
 const ANOMALY_FIELDS: { [string]: boolean? } = {}
@@ -183,18 +188,29 @@ const function Activate(title: string, fields: { [string]: boolean? }?): boolean
 	if not rune.Parent or not is_ready(rune) then
 		return false
 	end
-	Remotes.Button("Runes", nil, Player, rune)
+	local pressed = false
+	for _ = 1, PRESSES do
+		Remotes.Button("Runes", nil, Player, rune)
 
-	const pressed = WaitWhile(function()
-		return not Context.Cancelled and rune.Parent ~= nil and is_ready(rune)
-	end, 4)
+		pressed = WaitWhile(function()
+			return not Context.Cancelled
+				and rune.Parent ~= nil
+				and is_ready(rune)
+				and not Anomalies.IsRunning(field)
+		end, PRESS_TIME)
+
+		if pressed or Context.Cancelled then
+			break
+		end
+	end
 
 	if Context.Cancelled then
 		return false
 	elseif pressed then
 		console.Log("Activated the rune in", field)
 	else
-		console.Warn("The rune in", field, "didn't react")
+		retries[name] = os.clock() + IGNORED_RETRY
+		console.Warn("The rune in", field, "didn't react, trying again later")
 	end
 
 	return pressed

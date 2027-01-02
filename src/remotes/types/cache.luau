@@ -33,9 +33,15 @@ export type BeeFile = {
 export type HoneycombData = { [string]: { [string]: BeeFile? }? }
 
 export type AmuletMod = {
+	read Op: string?,
 	read Type: string,
 	read Value: number,
-	read Params: { read Color: string?, read Tag: string? }?,
+	read Params: {
+		read Color: string?,
+		read Tag: string?,
+		read Zone: string?,
+		read Ability: string?,
+	}?,
 }
 
 export type Amulet = {

@@ -30,6 +30,7 @@ end
 const function run_action(action: () -> ()): Types.DashboardResult
 	const thread = coroutine.running()
 	const old_enabled, old_key = StateConfig.dashboard, StateConfig.dashboard_key
+	const old_control = StateConfig.dashboard_control
 
 	const result = {
 		status = "success",
@@ -43,6 +44,7 @@ const function run_action(action: () -> ()): Types.DashboardResult
 	-- Loading a config could turn the dashboard off
 	Config.Set("dashboard", old_enabled)
 	Config.Set("dashboard_key", old_key)
+	Config.Set("dashboard_control", old_control)
 
 	return if ok then result else fail(tostring(err))
 end

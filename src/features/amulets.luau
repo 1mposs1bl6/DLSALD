@@ -7,9 +7,9 @@ const WaitWhile = Services.WaitWhile
 const ScreenGui = Services.LocalPlayer.PlayerGui.ScreenGui
 
 const Remotes = require("@s/remotes")
-const CogAmulet = require("@s/utils/constants/cog_amulet")
-const TIERS, GROUPS = CogAmulet.TIERS, CogAmulet.GROUPS
-const ConfigPrefix = CogAmulet.ConfigPrefix
+const Constants = require("@s/utils/constants/amulets")
+const BuffID, CountID = Constants.BuffID, Constants.CountID
+const BaseID, TierID = Constants.BaseID, Constants.TierID
 
 --it ignores clicks at first
 const CLICK_DELAY = 0.7
@@ -24,6 +24,17 @@ const function GetWindow(name: string): any
 
 	const frame = window.AmuletFrame
 	return if frame.InfoNew.Text ~= "" and string.find(frame.Title.Text, name, 1, true) then window else nil
+end
+
+--- The amulet which waits for an answer, if there is one
+const function GetOffer(): (Types.AmuletKind?, any)
+	for _, kind in Constants.List do
+		const window = GetWindow(kind.Title)
+		if window then
+			return kind, window
+		end
+	end
+	return nil, nil
 end
 
 const function HasOld(window: any): boolean
@@ -68,32 +79,36 @@ const function GetNew(window: any): Types.Amulet?
 	return nil
 end
 
-const function get_value(amulet: Types.Amulet, buff: Types.AmuletBuff): number?
-	for _, mod in amulet.Mods do
-		const params = mod.Params
-		if
-			mod.Type == buff.Type
-			and (if params then params.Color else nil) == buff.Color
-			and (if params then params.Tag else nil) == buff.Tag
-		then
-			return if buff.Flat then mod.Value else math.round(mod.Value * 100)
-		end
-	end
-	return nil
-end
+--- In percent unless it's a flat number, 0 if it doesn't have it
+const function get_value(amulet: Types.Amulet, buff: Types.AmuletBuff | Types.AmuletBase, flat: boolean?): number
+	const wanted: any = buff
 
-const function get_capacity(amulet: Types.Amulet): number
 	for _, mod in amulet.Mods do
-		if mod.Type == "ContainerSpace" then
-			return mod.Value
+		const params: any = mod.Params or {}
+		if
+			mod.Type == wanted.Type
+			and params.Color == wanted.Color
+			and params.Tag == wanted.Tag
+			and params.Zone == wanted.Zone
+			and params.Ability == wanted.Ability
+		then
+			if flat then
+				return mod.Value
+			end
+			--"x1.25" is as much as "+25%"
+			return math.round((if mod.Op == "Mul" then mod.Value - 1 else mod.Value) * 100)
 		end
 	end
 	return 0
 end
 
---- 1 is the worst, 0 if it isn't known
-const function get_tier(name: string): number
-	for i, tier in TIERS do
+--- 1 is the worst and for amulets without tiers, 0 if it isn't known
+const function get_tier(kind: Types.AmuletKind, name: string): number
+	if not kind.Tiers then
+		return 1
+	end
+
+	for i, tier in kind.Tiers do
 		if string.find(name, tier, 1, true) == 1 then
 			return i
 		end
@@ -106,49 +121,64 @@ const function get_number(id: string, default: number): number
 	return if type(value) == "number" then value else default
 end
 
-const function has_group(group: Types.AmuletGroup, tier: number): boolean
-	if group.MinTier and tier < group.MinTier then
-		return false
-	end
-
+--- How many buffs from this group you want, 0 if you didn't pick any or this tier can't have them
+const function get_wanted_count(kind: Types.AmuletKind, group: Types.AmuletGroup, tier: number): number
+	local picked = 0
 	for _, buff in group.Buffs do
-		if Values[ConfigPrefix(buff.Name)] == true then
-			return true
+		if Values[BuffID(kind, buff.Name)] == true then
+			picked += 1
 		end
 	end
-	return false
+	return math.min(picked, group.Count[tier] or 0, get_number(CountID(kind, group), 1))
 end
 
---- The buff you want from this group, nil if the amulet doesn't have any or it's too low
-const function find_wanted(amulet: Types.Amulet, group: Types.AmuletGroup): (Types.AmuletBuff?, number)
-	for _, buff in group.Buffs do
-		const id = ConfigPrefix(buff.Name)
-		const value = if Values[id] == true then get_value(amulet, buff) else nil
+--- How good the buffs you want from this group are, from best to worst. Leaves out those which are too low
+const function get_wanted(kind: Types.AmuletKind, amulet: Types.Amulet, group: Types.AmuletGroup): { number }
+	const found: { number } = {}
 
-		if value and value >= get_number(id .. "_min", buff.Min) then
-			return buff, value
+	for _, buff in group.Buffs do
+		const id = BuffID(kind, buff.Name)
+		const value = if Values[id] == true then get_value(amulet, buff, buff.Flat) else 0
+
+		if value > 0 and value >= get_number(id .. "_min", buff.Min) then
+			table.insert(found, value / buff.Max)
 		end
 	end
-	return nil, 0
+
+	table.sort(found, function(a, b)
+		return a > b
+	end)
+	return found
 end
 
---- Says why it doesn't fit your settings for Cog Amulets, nil if it does
-const function GetProblem(amulet: Types.Amulet): string?
-	const tier = get_tier(amulet.Type)
-	const wanted_tier = Values[CogAmulet.TIER_ID]
-	const min_tier = if type(wanted_tier) == "string" then get_tier(wanted_tier) else 1
+const function get_base(amulet: Types.Amulet, base: Types.AmuletBase): number
+	const value = get_value(amulet, base, base.Thousands)
+	return if base.Thousands then value / 1000 else value
+end
 
-	if tier < min_tier then
-		return `it's below {TIERS[min_tier]}`
+--- Says why it doesn't fit your settings, nil if it does
+const function GetProblem(kind: Types.AmuletKind, amulet: Types.Amulet): string?
+	const tier = get_tier(kind, amulet.Type)
+	const tiers = kind.Tiers
+
+	if tiers then
+		const wanted_tier = Values[TierID(kind)]
+		const min_tier = if type(wanted_tier) == "string" then get_tier(kind, wanted_tier) else 1
+		if tier < min_tier then
+			return `it's below {tiers[min_tier]}`
+		end
 	end
 
-	const min_capacity = get_number(CogAmulet.CAPACITY_ID, 0) * 1000
-	if get_capacity(amulet) < min_capacity then
-		return `its capacity is below {min_capacity}`
+	for _, base in kind.Bases do
+		const min = get_number(BaseID(kind, base), 0)
+		if get_base(amulet, base) < min then
+			return `its {string.lower(base.Name)} is below {min}{if base.Thousands then "k" else "%"}`
+		end
 	end
 
-	for _, group in GROUPS do
-		if has_group(group, tier) and not find_wanted(amulet, group) then
+	for _, group in kind.Groups do
+		const count = get_wanted_count(kind, group, tier)
+		if count > 0 and #get_wanted(kind, amulet, group) < count then
 			return `it doesn't have the {group.Name} you want`
 		end
 	end
@@ -156,47 +186,53 @@ const function GetProblem(amulet: Types.Amulet): string?
 end
 
 --- How good the buffs you want are, nil if you didn't pick any
-const function get_score(amulet: Types.Amulet): number?
-	const tier = get_tier(amulet.Type)
+const function get_score(kind: Types.AmuletKind, amulet: Types.Amulet): number?
+	const tier = get_tier(kind, amulet.Type)
 	local score, count = 0, 0
 
-	for _, group in GROUPS do
-		if has_group(group, tier) then
-			const buff, value = find_wanted(amulet, group)
+	for _, group in kind.Groups do
+		const wanted = get_wanted_count(kind, group, tier)
+		if wanted > 0 then
 			count += 1
-			score += if buff then value / buff.Max else 0
+
+			--more than you need is better too
+			for _, value in get_wanted(kind, amulet, group) do
+				score += value
+			end
 		end
 	end
 
-	if get_number(CogAmulet.CAPACITY_ID, 0) > 0 then
-		count += 1
-		score += get_capacity(amulet) / 250000
+	for _, base in kind.Bases do
+		if get_number(BaseID(kind, base), 0) > 0 then
+			count += 1
+			score += get_base(amulet, base) / base.Max
+		end
 	end
 	return if count > 0 then score else nil
 end
 
---- Returns if the new Cog Amulet should be equipped, and why
-const function Choose(new: Types.Amulet, old: Types.Amulet?): (boolean, string)
+--- Returns if the new amulet should be equipped, and why
+const function Choose(kind: Types.AmuletKind, new: Types.Amulet, old: Types.Amulet?): (boolean, string)
 	if not old then
 		return true, "you didn't have one"
 	end
 
-	const new_tier, old_tier = get_tier(new.Type), get_tier(old.Type)
+	const new_tier, old_tier = get_tier(kind, new.Type), get_tier(kind, old.Type)
 	if new_tier < old_tier then
 		return false, "yours has a higher tier"
 	end
 
-	const problem = GetProblem(new)
+	const problem = GetProblem(kind, new)
 	if problem then
 		return false, problem
 	elseif new_tier > old_tier then
 		return true, "it fits your settings and has a higher tier"
 	end
 
-	const new_score, old_score = get_score(new), get_score(old)
+	const new_score, old_score = get_score(kind, new), get_score(kind, old)
 	if not new_score or not old_score then
-		return false, "it has the same tier, pick the buffs you want to compare them"
-	elseif GetProblem(old) then
+		return false, "pick the buffs you want in Configure Amulet to compare them"
+	elseif GetProblem(kind, old) then
 		return true, "it fits your settings and yours doesn't"
 	elseif new_score > old_score + 0.001 then
 		return true, "its buffs are better than yours"
@@ -218,19 +254,19 @@ const function is_same(a: Types.Amulet, b: Types.Amulet?): boolean
 	return true
 end
 
-const function GetOld(): Types.Amulet?
+const function GetOld(kind: Types.AmuletKind): Types.Amulet?
 	const amulets = Remotes.Cache().Amulets
-	return if amulets then amulets.Cog else nil
+	return if amulets then amulets[kind.Group] else nil
 end
 
---- Equips the new Cog Amulet, this can't be undone. Returns false if the game didn't confirm it
-const function Equip(window: any, new: Types.Amulet): boolean
+--- Equips the new amulet, this can't be undone. Returns false if the game didn't confirm it
+const function Equip(kind: Types.AmuletKind, window: any, new: Types.Amulet): boolean
 	--what the yes button sends after its question
-	Remotes.Event.ClientAcceptAmulet("Cog", new.Type, window.AmuletFrame.InfoNew.Text)
+	Remotes.Event.ClientAcceptAmulet(kind.Group, new.Type, window.AmuletFrame.InfoNew.Text)
 	Remotes.CloseRewards()
 
 	return WaitWhile(function()
-		return window.Visible or not is_same(new, GetOld())
+		return window.Visible or not is_same(new, GetOld(kind))
 	end, CONFIRM_TIME)
 end
 
@@ -242,6 +278,7 @@ end
 
 return {
 	GetWindow = GetWindow,
+	GetOffer = GetOffer,
 	HasOld = HasOld,
 	KeepOld = KeepOld,
 

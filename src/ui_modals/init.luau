@@ -4,6 +4,20 @@ const Stacker, Discard = unpack(require("@s/ui_modals/schema/stickers"))
 
 const CreateSwitchList = require("@s/ui_modals/switch_list")
 
+const AmuletKinds = require("@s/utils/constants/amulets").List
+const AmuletTabs = require("@s/ui_modals/schema/amulets")
+const Ant, Cog, KingBeetle, Shell, StickBug, Moon, Star = unpack(AmuletTabs)
+
+--- By the id of their switch
+const Amulets = {}
+for i, kind in AmuletKinds do
+	Amulets[kind.ID] = CreateSettings(
+		AmuletTabs[i],
+		"Turn on every buff you're fine with. The new amulet needs one of them from each group unless you ask for more, groups with nothing on don't matter.",
+		true
+	)
+end
+
 return {
 	--no ui schema
 	Changelogs = require("@s/ui_modals/changelogs"),
@@ -24,11 +38,7 @@ return {
 		"Will always collect if smiley expires in less than 6 seconds"
 	),
 
-	CogAmulet = CreateSettings(
-		require("@s/ui_modals/schema/cog_amulet"),
-		"Turn on every buff you're fine with. The new amulet needs one of them from each group, groups with nothing on don't matter.",
-		true
-	),
+	Amulets = Amulets,
 	RBCUpgrades = CreateSwitchList(
 		require("@s/ui_modals/schema/rbc_upgrades"),
 		"Only buys the upgrades which are on here, in any round you don't skip."
@@ -40,7 +50,13 @@ return {
 
 	Schemas = {
 		Blooms,
-		require("@s/ui_modals/schema/cog_amulet"),
+		Ant,
+		Cog,
+		KingBeetle,
+		Shell,
+		StickBug,
+		Moon,
+		Star,
 		require("@s/ui_modals/schema/duped_tokens"),
 		require("@s/ui_modals/schema/farm_priorities"),
 		require("@s/ui_modals/schema/lobs"),

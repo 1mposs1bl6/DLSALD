@@ -18,6 +18,7 @@ const Walk = require("@s/movement/walk")
 const GetPath = require("@s/movement/pathfinding").GetPath
 
 const Amulets = require("@s/features/amulets")
+const AmuletOffer = require("@s/features/amulet_offer")
 const Ants = require("@s/features/ants")
 const Quests = require("@s/features/quests")
 const Toys = require("@s/features/toys")
@@ -174,18 +175,7 @@ end
 
 --- Returns true if the player still has to choose
 const function choose_amulet(): boolean
-	const window = get_window()
-	if not window then
-		return false
-	end
-
-	if StateConfig.amulet_ant_old and Amulets.HasOld(window) and Amulets.KeepOld(window) then
-		const console = assert(State.Console)
-		console.Log("Kept the old Ant Amulet")
-		return false
-	end
-
-	return true
+	return get_window() ~= nil and AmuletOffer.Answer(true)
 end
 
 const function get_busy(toy: Instance): boolean
@@ -330,14 +320,7 @@ const function play(toy: Instance)
 	-- stylua: ignore
 	console.Log(`{NAME} ended{if died then " because you died" else ""}, wave {round}, score {score}, {math.max(0, get_kills() - kills)} Fire Ants defeated`)
 
-	if choose_amulet() then
-		const notify = assert(State.Notify)
-		notify(
-			"New Ant Amulet",
-			"Choose which one to keep. Atlas waits for that before the next Ant Challenge. Turn on Auto Keep Old to always keep your old one.",
-			{ Persistent = true }
-		)
-	end
+	choose_amulet()
 end
 
 const function start(toy: Instance, platform: Vector3): boolean
@@ -438,8 +421,6 @@ Config.OnChange("ant", function()
 	refresh()
 end)
 
-for _, name in { "ant_buy_pass", "amulet_ant_old" } do
-	Config.OnChange(name, refresh)
-end
+Config.OnChange("ant_buy_pass", refresh)
 
 return nil

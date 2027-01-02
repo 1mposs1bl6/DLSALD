@@ -64,9 +64,11 @@ return function(library: Types.UI)
 		Modals.RBCMaterials(library)
 	end)
 
-	OnChange("amulet_cog_open", function()
-		Modals.CogAmulet(library)
-	end)
+	for id, open in Modals.Amulets do
+		OnChange(id .. "_open", function()
+			open(library)
+		end)
+	end
 
 	OnChange("rbc_upgrades_open", function()
 		Modals.RBCUpgrades(library)

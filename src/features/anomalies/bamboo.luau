@@ -25,6 +25,8 @@ export type BambooShoot = {
 	read Radius: number,
 	--- Part of the pollen it still needs
 	read Left: number,
+	--- The tall one in the middle doesn't need any pollen
+	read NeedsPollen: boolean,
 	read Grown: boolean,
 	read Solid: boolean,
 }
@@ -42,9 +44,10 @@ const function List(folder: Instance): { BambooShoot }
 		const meter = model:GetAttribute("Meter")
 		const solid = model:GetAttribute("Solid") == true
 
-		const left = if type(need) == "number" and need > 0
+		const growing = type(need) == "number" and need > 0
+		const left = if type(need) == "number" and growing
 			then 1 - math.clamp((if type(meter) == "number" then meter else 0) / need, 0, 1)
-			else 1
+			else 0
 
 		--it's a cylinder on its side
 		const pos, size = platform.Position, platform.Size
@@ -53,6 +56,7 @@ const function List(folder: Instance): { BambooShoot }
 			Pos = Vector3.new(pos.X, pos.Y + size.X / 2, pos.Z),
 			Radius = size.Y / 2,
 			Left = left,
+			NeedsPollen = growing,
 			Grown = solid or model:GetAttribute("Locked") == true or left <= 0,
 			Solid = solid,
 		})
@@ -89,7 +93,7 @@ end
 const function CountGrown(folder: Instance): number
 	local count = 0
 	for _, shoot in List(folder) do
-		if shoot.Grown then
+		if shoot.Grown and shoot.NeedsPollen then
 			count += 1
 		end
 	end
@@ -127,8 +131,33 @@ const function get_standing(shoots: { BambooShoot }): BambooShoot?
 	return nil
 end
 
---- The lowest shoot which is higher than `height` and can be reached with one jump
-const function get_next(shoots: { BambooShoot }, from: Vector3, reach: number): BambooShoot?
+--- The lowest shoot which can be reached with one jump and wasn't visited yet, some have their own item
+const function get_next(
+	shoots: { BambooShoot },
+	from: Vector3,
+	reach: number,
+	visited: { [Instance]: boolean? }
+): BambooShoot?
+	local best: BambooShoot?
+	for _, shoot in shoots do
+		const height = shoot.Pos.Y - from.Y
+
+		if
+			shoot.Solid
+			and not visited[shoot.Model]
+			and height > -reach
+			and height <= reach
+			and HorizontalDistanceSquared(shoot.Pos, from) <= JUMP_DISTANCE * JUMP_DISTANCE
+			and (not best or shoot.Pos.Y < best.Pos.Y)
+		then
+			best = shoot
+		end
+	end
+	return best
+end
+
+--- The lowest shoot which is higher than `from`
+const function get_higher(shoots: { BambooShoot }, from: Vector3, reach: number): BambooShoot?
 	local best: BambooShoot?
 	for _, shoot in shoots do
 		const height = shoot.Pos.Y - from.Y
@@ -155,6 +184,7 @@ end
 --- Jumps up the grown shoots to the item at the top. Returns false if it couldn't get it
 const function Climb(folder: Instance): boolean
 	const humanoid, root = State.Humanoid, State.Root
+	const visited: { [Instance]: boolean? } = {}
 
 	for _ = 1, MAX_ATTEMPTS do
 		if not Walk.WaitUntilLanded(State.Character, humanoid) then
@@ -199,15 +229,20 @@ const function Climb(folder: Instance): boolean
 				break
 			end
 
+			visited[standing.Model] = true
 			const in_reach = item.Y - standing.Pos.Y <= SPRING_HEIGHT + 3
 				and HorizontalDistanceSquared(item, standing.Pos) <= JUMP_DISTANCE * JUMP_DISTANCE
-			const next_shoot = get_next(shoots, standing.Pos, SPRING_HEIGHT)
+			local next_shoot = get_next(shoots, standing.Pos, SPRING_HEIGHT, visited)
+			if not next_shoot and not in_reach then
+				next_shoot = get_higher(shoots, standing.Pos, SPRING_HEIGHT)
+			end
 
-			if in_reach and not locked then
+			if in_reach and not locked and not next_shoot then
 				if not jump_to(item) then
 					return false
 				end
 			elseif next_shoot then
+				visited[next_shoot.Model] = true
 				if not jump_to(next_shoot.Pos) then
 					return false
 				end

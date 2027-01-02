@@ -2,6 +2,7 @@ const UI = require("@s/ui_schema/builder")
 const Field = require("@s/movement/field")
 const Nectars = require("@s/utils/constants/planters/nectars")
 const IsBeesmas = require("@s/remotes").IsBeesmas
+const Amulets = require("@s/utils/constants/amulets")
 
 return UI.Tab("Toys", "rbxassetid://10747361919", {
 	UI.NavBar("Toys", {
@@ -173,6 +174,27 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 		UI.Label("Next item: ?", "prog_next_item"),
 		UI.Label("Requirements: ?", "prog_reqs"),
 	}), ]]
+
+	UI.Folder("Moon And Star Amulets", {
+		UI.Label("Atlas answers after you generate one yourself."),
+		UI.Switch("Auto Moon Amulet", "amulet_moon", false, {
+			Tooltip = "Equips a new Moon Amulet if it fits your settings and is better than yours. Your old one is gone then.",
+		}),
+		UI.Switch("Auto Keep Old", "amulet_moon_old", false, {
+			Tooltip = "Keeps your amulet when the new one isn't equipped. Otherwise the window stays open until you choose.",
+		}),
+		UI.Button("Configure Amulet (Moon)", "amulet_moon_open"),
+		UI.Space(5),
+
+		UI.Switch("Auto Star Amulet", "amulet_star", false, {
+			Tooltip = "Equips a new Star Amulet if it fits your settings and is better than yours. Never takes a lower tier. Your old one is gone then.",
+		}),
+		UI.Switch("Auto Keep Old", "amulet_star_old", false, {
+			Tooltip = "Keeps your amulet when the new one isn't equipped. Otherwise the window stays open until you choose.",
+		}),
+		UI.Dropdown("Minimum Tier", "amulet_star_tier", Amulets.Tiers, "Bronze"),
+		UI.Button("Configure Amulet (Star)", "amulet_star_open"),
+	}, { Right = true }),
 
 	--todo pathfinding moon amulet
 	--[[ UI.Folder("Auto Moon Amulet", {

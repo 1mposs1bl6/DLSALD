@@ -1,5 +1,6 @@
 const UI = require("@s/ui_schema/builder")
 const IsBeesmas = require("@s/remotes").IsBeesmas
+const Amulets = require("@s/utils/constants/amulets")
 
 return UI.Tab("Combat", "rbxassetid://10734975692", {
 	UI.Folder("Combat", {
@@ -57,8 +58,12 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 		UI.Switch("Farm Baby Love", "baby_love_farm", false, { Indent = true, ShowIf = { Id = "baby_love" } }),
 		UI.Switch("Auto Kill Tunnel Bear", "tunnel_bear", false),
 		UI.Switch("Auto Kill King Beetle", "king_beetle", false),
-		UI.Switch("Auto King Beetle Amulet", "amulet_kb", false),
-		UI.Switch("Auto Keep Old", "amulet_kb_old", false),
+		UI.Switch("Auto King Beetle Amulet", "amulet_kb", false, {
+			Tooltip = "Equips a new King Beetle Amulet if it fits your settings and is better than yours. Your old one is gone then.",
+		}),
+		UI.Switch("Auto Keep Old", "amulet_kb_old", false, {
+			Tooltip = "Keeps your amulet when the new one isn't equipped. Otherwise the window stays open until you choose.",
+		}),
 		UI.Button("Configure Amulet", "amulet_kb_open"),
 	}),
 
@@ -137,6 +142,16 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 		UI.Switch("Convert When Bag Is Full", "stickbug_convert", true, {
 			Tooltip = "You can't get him out of hiding with a full bag, but you miss some time in the fight.",
 		}),
+		UI.Space(5),
+
+		UI.Switch("Auto Stick Bug Amulet", "amulet_sb", false, {
+			Tooltip = "Equips a new Stick Bug Amulet if it fits your settings and is better than yours. Never takes a lower tier. Your old one is gone then.",
+		}),
+		UI.Switch("Auto Keep Old", "amulet_sb_old", false, {
+			Tooltip = "Keeps your amulet when the new one isn't equipped. Otherwise the window stays open until you choose.",
+		}),
+		UI.Dropdown("Minimum Tier", "amulet_sb_tier", Amulets.StickBugTiers, "Bronze"),
+		UI.Button("Configure Amulet", "amulet_sb_open"),
 	}, { Right = true }),
 
 	UI.Folder("Coconut Crab", {
@@ -168,8 +183,13 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 
 	UI.Folder("Stump Snail", {
 		UI.Switch("Train Stump Snail", "snail", false),
-		UI.Switch("Auto Shell Amulet", "amulet_snail", false),
-		UI.Switch("Auto Keep Old", "amulet_snail_old", false),
+		UI.Switch("Auto Shell Amulet", "amulet_snail", false, {
+			Tooltip = "Equips a new Shell Amulet if it fits your settings and is better than yours. Never takes a lower tier. Your old one is gone then.",
+		}),
+		UI.Switch("Auto Keep Old", "amulet_snail_old", false, {
+			Tooltip = "Keeps your amulet when the new one isn't equipped. Otherwise the window stays open until you choose.",
+		}),
+		UI.Dropdown("Minimum Tier", "amulet_snail_tier", Amulets.Tiers, "Bronze"),
 		UI.Button("Configure Amulet", "amulet_snail_open"),
 	}, { Right = true }),
 
@@ -180,10 +200,13 @@ return UI.Tab("Combat", "rbxassetid://10734975692", {
 		UI.Switch("Auto Buy Ant Pass", "ant_buy_pass", false, {
 			Tooltip = "Pays 10 Tickets for every Ant Pass when you have none and the free dispenser isn't ready.",
 		}),
-		UI.Switch("Auto Ant Amulet", "amulet_ant", false),
-		UI.Switch("Auto Keep Old", "amulet_ant_old", false, {
-			Tooltip = "Always keeps your old Ant Amulet after a challenge. Otherwise you have to choose before the next one starts.",
+		UI.Switch("Auto Ant Amulet", "amulet_ant", false, {
+			Tooltip = "Equips a new Ant Amulet if it fits your settings and is better than yours. Never takes a lower tier. Your old one is gone then.",
 		}),
+		UI.Switch("Auto Keep Old", "amulet_ant_old", false, {
+			Tooltip = "Keeps your amulet when the new one isn't equipped. Otherwise you have to choose before the next challenge starts.",
+		}),
+		UI.Dropdown("Minimum Tier", "amulet_ant_tier", Amulets.Tiers, "Bronze"),
 		UI.Button("Configure Amulet", "amulet_ant_open"),
 	}, { Right = true }),
 

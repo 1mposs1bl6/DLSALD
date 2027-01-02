@@ -1,3 +1,5 @@
+const Player = require("@s/services").LocalPlayer
+
 --default of the game, the real one is on every beam
 const RADIUS = 13.5
 
@@ -5,6 +7,11 @@ const RADIUS = 13.5
 const MARGIN = 3
 const SHOT_MARGIN = 7
 const SHOT_TIME = 2
+const CHASE_MARGIN = 7
+
+--a beam which follows us would corner us, so think further ahead
+const CHASE_STEPS = 6
+const CHASE_STEP_TIME = 0.15
 
 const LOOK_AHEAD = 0.3
 const DIRECTIONS = 16
@@ -20,6 +27,8 @@ export type AnomalyBeam = {
 	read Next: Vector3,
 	read Radius: number,
 	read Margin: number,
+	--- How fast it follows us, nil if it doesn't
+	read ChaseSpeed: number?,
 }
 
 type BeamPath = {
@@ -121,12 +130,17 @@ const function read_beam(node: Instance, now: number): AnomalyBeam?
 
 	const pulse = get_number(node, "PulseAt")
 	const shooting = pulse ~= nil and pulse > now - 0.5 and pulse - now < SHOT_TIME
+	const chasing = get_number(node, "Chase") == Player.UserId
+
+	const velocity: Vector3? = node:GetAttribute("Vel") :: any
+	const follows = chasing and get_number(node, "Rage") ~= 2
 
 	return {
 		Pos = pos,
 		Next = next_pos,
+		ChaseSpeed = if follows and velocity then velocity.Magnitude else nil,
 		Radius = get_number(node, "Radius") or RADIUS,
-		Margin = if shooting then SHOT_MARGIN else MARGIN,
+		Margin = if shooting then SHOT_MARGIN elseif chasing then CHASE_MARGIN else MARGIN,
 	}
 end
 
@@ -180,6 +194,49 @@ const function clamp_to_field(pos: Vector3, center: Vector3, size: Vector3): Vec
 		pos.Y,
 		math.clamp(pos.Z, center.Z - z, center.Z + z)
 	)
+end
+
+--- Walks this way for a moment while the beams follow us, 0 if none of them gets us
+const function get_chase_danger(
+	pos: Vector3,
+	direction: Vector3,
+	speed: number,
+	red: { AnomalyBeam },
+	center: Vector3,
+	size: Vector3
+): number
+	local danger = 0
+
+	for _, beam in red do
+		const chase_speed = beam.ChaseSpeed
+		if not chase_speed then
+			continue
+		end
+
+		local player_pos, beam_pos = pos, beam.Pos
+		local closest = math.huge
+
+		for i = 1, CHASE_STEPS do
+			player_pos = clamp_to_field(player_pos + direction * speed * CHASE_STEP_TIME, center, size)
+
+			const distance = flat_distance(player_pos, beam_pos)
+			const alpha = if distance > 0.1 then math.min(1, chase_speed * CHASE_STEP_TIME / distance) else 1
+			beam_pos = beam_pos:Lerp(Vector3.new(player_pos.X, beam_pos.Y, player_pos.Z), alpha)
+
+			const left = flat_distance(player_pos, beam_pos) - beam.Radius
+			closest = math.min(closest, left)
+			if left < 0 then
+				danger += BLOCKED * (1 - i / CHASE_STEPS / 2)
+				break
+			end
+		end
+
+		if closest >= 0 and closest < beam.Margin then
+			danger += (beam.Margin - closest) * 10
+		end
+	end
+
+	return danger
 end
 
 const function get_direction(index: number): Vector3
@@ -242,6 +299,7 @@ const function GetDirection(
 		local score = flat_distance(spot, target) - direction:Dot(last_direction) * 2
 		score += get_danger(spot, red) + get_danger(pos + direction * (length / 2), red)
 		score += flat_distance(spot, inside) * 20
+		score += get_chase_danger(pos, direction, speed, red, center, size)
 
 		if score < best_score then
 			best = direction

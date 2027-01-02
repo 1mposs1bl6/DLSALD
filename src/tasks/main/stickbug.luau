@@ -20,6 +20,7 @@ const CannonGlide = require("@s/movement/cannon_glide")
 
 const Farm = require("@s/tasks").Farm
 const CollectLoot = require("@s/features/collect_loot")
+const AmuletOffer = require("@s/features/amulet_offer")
 const ClampToField = require("@s/features/clamp_to_field")
 const GetBagPercentage = require("@s/features/instant_convert").GetBagPercentage
 const Materials = require("@s/features/materials").Run
@@ -308,11 +309,7 @@ const function finish(field: string)
 		CollectLoot(field, END_LOOT_TIME, END_LOOT_WAIT, true)
 	end
 
-	const window: any = ScreenGui:FindFirstChild("RewardsPopUp")
-	if window and window.Visible and string.find(window.AmuletFrame.Title.Text, NPC_NAME, 1, true) then
-		const notify = assert(State.Notify)
-		notify("New Stick Bug Amulet", "Choose which one to keep, Atlas doesn't do it for you.", { Persistent = true })
-	end
+	AmuletOffer.Answer(true)
 end
 
 const function fight()

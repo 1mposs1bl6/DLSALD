@@ -1,6 +1,6 @@
 const UI = require("@s/ui_schema/builder")
 const Field = require("@s/movement/field")
-const CogAmulet = require("@s/utils/constants/cog_amulet")
+const Amulets = require("@s/utils/constants/amulets")
 
 return UI.Tab("RBC", "rbxassetid://113324128574355", {
 	UI.Folder("Robo Bear Challenge", {
@@ -145,7 +145,7 @@ return UI.Tab("RBC", "rbxassetid://113324128574355", {
 		UI.Switch("Auto Keep Old", "amulet_cog_old", false, {
 			Tooltip = "Keeps your amulet when the new one isn't equipped. Otherwise you have to choose before the next run starts.",
 		}),
-		UI.Dropdown("Minimum Tier", CogAmulet.TIER_ID, CogAmulet.TIERS, "Bronze"),
+		UI.Dropdown("Minimum Tier", "amulet_cog_tier", Amulets.Tiers, "Bronze"),
 		UI.Button("Configure Amulet (Cog)", "amulet_cog_open"),
 	}, { Right = true }),
 })
