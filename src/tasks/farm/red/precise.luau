@@ -16,6 +16,11 @@ const function wants_convert(): boolean
 	return StateConfig.convert_precise_stand and GetBagPercentage() >= StateConfig.convert_precise_stand_at
 end
 
+--- Getting shot collects every ability token, also the boosts which summon a Scorching Star
+const function wants_boosts(): boolean
+	return StateConfig.precise_mark_stand and not GetBuffInfo("Scorching Star Aura")
+end
+
 Manager.Add("precise", function(context)
 	const data = context.Precise
 	context.Precise = nil
@@ -58,14 +63,18 @@ Manager.Add("precise", function(context)
 			return false
 		end
 
-		if wants_convert() or StateConfig.convert_precise_stand and not GetBuffInfo("Scorching Star Aura") then
+		if
+			wants_convert()
+			or wants_boosts()
+			or StateConfig.convert_precise_stand and not GetBuffInfo("Scorching Star Aura")
+		then
 			context.Priority = priority
 			Precise.StandOn(context, id, math.huge)
 		end
 		return true
 	end
 
-	if StateConfig.precise then
+	if Precise.IsEnabled() then
 		const set = Precise.FindSet(context, field)
 		if set then
 			if Precise.NeedsStacks() then
@@ -77,13 +86,13 @@ Manager.Add("precise", function(context)
 		end
 	end
 
-	if wants_convert() then
+	if wants_convert() or wants_boosts() then
 		const id = Precise.FindNearest(context, field)
 		if id then
 			context.Priority = priority
 
 			const done = Precise.StandOn(context, id, math.huge, function()
-				return StateConfig.precise and Precise.NeedsStacks() and Precise.FindSet(context, field) ~= nil
+				return Precise.IsEnabled() and Precise.NeedsStacks() and Precise.FindSet(context, field) ~= nil
 			end)
 
 			if done then

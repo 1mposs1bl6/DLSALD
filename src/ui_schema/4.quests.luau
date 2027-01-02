@@ -93,13 +93,28 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 		}),
 
 		UI.Switch("Do Duped Tokens", "quest_duped_tokens", false),
-		UI.Switch("Do Wind Shrine", "quest_windshrine", false),
+		UI.Switch("Do Wind Shrine", "quest_windshrine", false, {
+			Tooltip = "Donates what a quest asks for once you have all of it. Never donates Gold, Diamond, Mythic or Star items or Tickets.",
+		}),
 		UI.Switch("Do Memory Match", "quest_memory_match", true),
 		UI.Switch("Share Jelly Beans", "quest_share_beans", false),
-		UI.Switch("Craft Items", "quest_craft", false),
+		UI.Switch("Craft Items", "quest_craft", false, {
+			Tooltip = "Uses the Blender while a quest asks you to craft something. Every item takes 5 minutes. Never speeds it up with Tickets.",
+		}),
+		UI.Dropdown("Craft", "quest_craft_item", {
+			"Gumdrops",
+			"Moon Charm",
+			"Red Extract",
+			"Blue Extract",
+			"Enzymes",
+			"Oil",
+			"Glue",
+		}, "Gumdrops", { ShowIf = { Id = "quest_craft" } }),
 		UI.Switch("Use Items", "quest_items", false),
 		UI.Switch("Use Toys", "quest_toys", false),
-		UI.Switch("Use Tools", "quest_tools", false),
+		UI.Switch("Use Tools", "quest_tools", false, {
+			Tooltip = "Equips the tool a quest asks for if you own it, once no other quest needs a field. Your old one is equipped again afterwards.",
+		}),
 
 		UI.Switch("Plant Planters", "quest_planters", false),
 		UI.Dropdown("Allowed Planters", "quest_allowed_planters", QuestPlanters, nil, {
@@ -112,7 +127,9 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 			ShowIf = { Id = "quest_planters" },
 		}),
 
-		UI.Switch("Prioritise Bears", "quest_bear_priority", false),
+		UI.Switch("Prioritise Bears", "quest_bear_priority", false, {
+			Tooltip = "Does the quests of the bears you turned on in the list below first, the highest number wins.",
+		}),
 		UI.Button("Configure Bear Priority", "quest_bear_priority_open"),
 	}, { Right = true, Enabled_D = true }),
 
@@ -141,8 +158,17 @@ return UI.Tab("Quests", "rbxassetid://10709781824", {
 
 	UI.Folder("Feed Settings", {
 		UI.Switch("Feed Bees", "quest_feed_bees", false),
-		UI.Switch("Level Up Bees", "quest_level_bees", false),
-		UI.Switch("Purchase Treats To Level Up", "quest_treats", false),
+		UI.Switch("Level Up Bees", "quest_level_bees", false, {
+			Tooltip = "Feeds your treats to the bees which are closest to the level a quest asks for.",
+		}),
+		UI.Switch("Purchase Treats To Level Up", "quest_treats", false, {
+			Tooltip = "A treat costs 10,000 honey. High levels need thousands of them.",
+		}),
+		UI.Slider("Max Honey For Treats (%)", "quest_treats_max", 1, 100, 5, {
+			Indent = true,
+			ShowIf = { Id = "quest_treats" },
+			Tooltip = "Never spends more than this part of your honey on treats until you restart the script.",
+		}),
 		UI.Switch("Use Royal Jelly", "quest_rj", false),
 
 		UI.Dropdown("Allowed Bees To RJ", "quest_rj_bee_bl", {

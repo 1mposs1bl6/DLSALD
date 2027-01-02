@@ -18,6 +18,8 @@ require("@s/tasks/main/amulet")
 require("@s/tasks/main/crab")
 require("@s/tasks/main/tunnel_bear")
 require("@s/tasks/main/king_beetle")
+require("@s/tasks/main/snowbear")
+require("@s/tasks/main/roboparty")
 require("@s/tasks/main/rare")
 require("@s/tasks/main/boosters")
 require("@s/tasks/main/mondo")
@@ -101,6 +103,8 @@ export type TaskName =
 	| "crab"
 	| "tunnel_bear"
 	| "king_beetle"
+	| "snowbear"
+	| "roboparty"
 	| "rare"
 	| "boosters"
 	| "mondo"

@@ -103,6 +103,40 @@ return function(title_text: string): Types.UI
 		title_label.Text = custom_title or title_text
 	end
 
+	--above the color of the window and below everything else
+	main.ZIndex = 0
+	local background: ImageLabel?
+
+	--- `value`: id of an image or decal, or a whole asset link
+	const function SetBackground(value: string?): boolean
+		const id = if value then string.match(value, "^%s*(%d+)%s*$") else nil
+		const image = if id
+			then `rbxthumb://type=Asset&id={id}&w=420&h=420`
+			elseif value and (string.find(value, "^rbxassetid://%d+") or string.find(value, "^rbxthumb://")) then value
+			else nil
+
+		if background then
+			background:Destroy()
+			background = nil
+		end
+		tabs_frame.BackgroundTransparency = if image then 0.3 else 0
+
+		if image then
+			const label = Instance.new("ImageLabel")
+			background = label
+
+			label.BackgroundTransparency = 1
+			label.Image = image
+			label.ImageTransparency = 0.3
+			label.ScaleType = Enum.ScaleType.Crop
+			label.Size = UDim2.fromScale(1, 1)
+			label.ZIndex = 0
+			AddCorner(label, 5)
+			label.Parent = main
+		end
+		return image ~= nil or not value or not string.match(value, "%S")
+	end
+
 	main.Position = Utils.CenteredPosition(screen.AbsoluteSize, window.GetExpandedSize())
 	const SetMobileToggle = CreateMobileToggle(screen, main)
 
@@ -151,6 +185,8 @@ return function(title_text: string): Types.UI
 		read TabButtons: ScrollingFrame,
 		read Tabs: { Types.Tab? },
 		read SetTitle: (string?) -> (),
+		--- Returns false if it isn't an image
+		read SetBackground: (string?) -> boolean,
 		read SetMobileToggle: (boolean) -> (),
 		read Load: (self: UI, schema: Types.Schema) -> (),
 	}
@@ -171,6 +207,7 @@ return function(title_text: string): Types.UI
 		Tabs = tabs,
 
 		SetTitle = SetTitle,
+		SetBackground = SetBackground,
 		SetMobileToggle = SetMobileToggle,
 		Load = Load,
 	}

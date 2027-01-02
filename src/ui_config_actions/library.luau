@@ -1,4 +1,5 @@
 const Types = require("@s/types")
+const State = require("@s/state")
 const Modals = require("@s/ui_modals")
 
 const Config = require("@s/core/config")
@@ -12,6 +13,16 @@ return function(library: Types.UI)
 
 	OnChange("window_title", update_title)
 	update_title(StateConfig.window_title)
+
+	const function update_background(value: Config.ConfigValue?)
+		if not library.SetBackground(if type(value) == "string" then value else nil) then
+			const notify = assert(State.Notify)
+			notify("Window Background", "Use the ID of an image on Roblox, for example 1234567890", { Type = "error" })
+		end
+	end
+
+	OnChange("window_background", update_background)
+	update_background(StateConfig.window_background)
 
 	const function update_mobile_toggle(value: Config.ConfigValue?)
 		library.SetMobileToggle(value == true)
@@ -69,6 +80,26 @@ return function(library: Types.UI)
 			open(library)
 		end)
 	end
+
+	OnChange("bqs_buy_open", function()
+		Modals.BeequipsBuy(library)
+	end)
+
+	OnChange("bqs_del_open", function()
+		Modals.BeequipsDelete(library)
+	end)
+
+	OnChange("quest_bear_priority_open", function()
+		Modals.BearPriority(library)
+	end)
+
+	OnChange("planters_rewards_open", function()
+		Modals.PlanterRewards(library)
+	end)
+
+	OnChange("rbc_beepriority_open", function()
+		Modals.RBCBees(library)
+	end)
 
 	OnChange("rbc_upgrades_open", function()
 		Modals.RBCUpgrades(library)

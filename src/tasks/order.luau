@@ -8,6 +8,8 @@ return {
 		"crab",
 		"tunnel_bear",
 		"king_beetle",
+		"snowbear",
+		"roboparty",
 		"rare",
 		"boosters",
 		"mondo",

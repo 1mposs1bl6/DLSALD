@@ -24,6 +24,9 @@ const LocalFlyingEntity = require(ReplicatedStorage.LocalFlyingEntity).new
 const StickerStack = require(ReplicatedStorage.StickerStack)
 const StickerStackMachine = require(ReplicatedStorage.StickerStack.StickerStackMachine)
 
+const BundleModule = ReplicatedStorage.BundleTypes
+const BundleTypes = require(BundleModule) :: any
+
 const LocalAnimation = ReplicatedStorage.LocalAnimation
 const LocalBees = require(LocalAnimation.LocalBees) :: any
 
@@ -47,6 +50,16 @@ end :: any
 const function Cache(): Types.ClientStatCache
 	return debug.getupvalue(ClientStatCache.Get, 1)
 end
+
+const BadgeTools = require(ReplicatedStorage.Badges) :: Types.Badges
+const Badges: Types.Badges = {
+	GetSets = function()
+		return SecureCall(BadgeTools.GetSets, ReplicatedStorage.ClientStatCache)
+	end,
+	GetSetData = function(name, data)
+		return SecureCall(BadgeTools.GetSetData, ReplicatedStorage.ClientStatCache, name, data)
+	end,
+}
 
 const StatTools: Types.StatTools = setmetatable({}, {
 	__index = function(_, name: string)
@@ -160,6 +173,13 @@ const function CloseRBCPrompt()
 	SecureCall((require(music) :: any).SetClientOverrideSong, music, nil)
 end
 
+--- Something from a shop with its current price
+const function GetBundle(name: string, data: Types.ClientStatCache): Types.Bundle?
+	const bundle = BundleTypes.Types[name]
+	const cost = if bundle and type(bundle.Cost) == "function" then SecureCall(bundle.Cost, BundleModule, data, name) else nil
+	return if cost then { Cost = cost, Requirements = bundle.Requirements } else nil
+end
+
 --- The window with the amulet you can take
 const function CloseRewards()
 	const gui = ReplicatedStorage.Gui.RewardsPopUp
@@ -233,11 +253,15 @@ return {
 		then require(ReplicatedStorage.LobPath)
 		else nil) :: Types.LobPath?,
 
+	--for badges
+	Badges = Badges,
+
 	--for amulets
 	CloseRewards = CloseRewards,
 
 	--for rbc
 	CloseRBCPrompt = CloseRBCPrompt,
+	GetBundle = GetBundle,
 	RBCConstants = require(ReplicatedStorage.RoboBearChallengeConstants) :: Types.RBCConstants,
 	RBCUpgrades = require(ReplicatedStorage.RBCUpgrades) :: Types.RBCUpgrades,
 	BeeTypes = require(ReplicatedStorage.BeeTypes) :: Types.BeeTypes,
@@ -284,6 +308,7 @@ return {
 	EggTypes = debug.getupvalue(require(ReplicatedStorage.EggTypes).Get, 1) :: Types.EggTypes,
 
 	--for webhook
+	BeequipTools = require("@s/remotes/beequips"),
 	BeequipTypes = debug.getupvalue(require(ReplicatedStorage.Beequips.BeequipTypes).GetTypes, 1) :: Types.BeequipTypes,
 	CyclingShop = debug.getupvalue(require(ReplicatedStorage.ShopTools.CyclingShopTools).GetCache, 1) :: Types.CyclingShops,
 

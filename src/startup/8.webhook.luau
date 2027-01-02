@@ -9,6 +9,7 @@ const Dashboard = require("@s/integrations/dashboard")
 const DashboardStats = require("@s/integrations/dashboard_stats")
 const SendWebhook = require("@s/features/webhook")
 const WatchQuests = require("@s/features/webhook/quests")
+const Graph = require("@s/features/webhook/graph")
 const ItemPacksToggle = require("@s/listeners/events/item_packs")
 
 const function refresh(initial_delay: number)
@@ -65,6 +66,30 @@ OnChange("webhook_test", function()
 	end)
 end)
 
+const function refresh_graph()
+	if not StateConfig.webhook_graph or Graph.GetURL() == "" then
+		Tasks.Cancel("webhook_graph")
+	elseif not Tasks.Get("webhook_graph") then
+		Tasks.Add("webhook_graph", Graph.Run)
+	end
+end
+
+OnChange("webhook_graph", refresh_graph)
+Config.Subscribe("webhook_graph_url", refresh_graph)
+Config.Subscribe("webhook_url", refresh_graph)
+
+OnChange("webhook_graph_test", function()
+	if Graph.GetURL() == "" then
+		const notify = assert(State.Notify)
+		notify("Webhook", "Add a webhook URL first", { Type = "error" })
+		return
+	end
+
+	Tasks.Add("webhook_graph_test", function()
+		Graph.Send(true)
+	end)
+end)
+
 OnChange("dashboard", Dashboard.Connect)
 OnChange("dashboard_key", Dashboard.Connect)
 OnChange("dashboard_control", Dashboard.Connect)
@@ -72,4 +97,5 @@ DashboardStats.Start()
 
 refresh(4)
 refresh_quests()
+refresh_graph()
 return nil

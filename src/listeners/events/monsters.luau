@@ -15,6 +15,7 @@ const FindField = require("@s/movement/field").Find
 const RefreshWindy = require("@s/features/windy").Refresh
 const RefreshStickBug = require("@s/features/stickbug").Refresh
 const RefreshMondo = require("@s/features/mondo").Refresh
+const RefreshSnowbear = require("@s/features/snowbear").Refresh
 const IsViciousAllowed = require("@s/features/vicious").IsAllowed
 
 const Mobs = Items.Mob
@@ -93,6 +94,8 @@ const function added(instance: Instance)
 			RefreshWindy()
 		elseif bucket == Items.StickBug then
 			RefreshStickBug()
+		elseif bucket == Items.Snowbear then
+			RefreshSnowbear()
 		end
 		return
 	end

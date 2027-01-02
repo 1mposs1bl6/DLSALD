@@ -18,11 +18,18 @@ export type PlantersState = {
 	CycleStarted: number?,
 	LastFields: { [string]: string? },
 	QuestFields: { [string]: string? },
+
+	--by the id of the reward
+	Rewards: { [string]: { Step: number, Time: number? }? },
+	--the reward a planter was planted for
+	RewardPlanters: { [string]: string? },
 }
 
 const PlantersState: PlantersState = {
 	LastFields = {},
 	QuestFields = {},
+	Rewards = {},
+	RewardPlanters = {},
 }
 
 const RetryAt: { [string | number]: number? } = {}
@@ -47,6 +54,25 @@ if isfile(SAVE_PATH) then
 			for key, field in last_fields do
 				if type(key) == "string" and type(field) == "string" then
 					PlantersState.LastFields[key] = field
+				end
+			end
+		end
+
+		if type(content.Rewards) == "table" then
+			for id, saved in content.Rewards do
+				if type(id) == "string" and type(saved) == "table" and type(saved.Step) == "number" then
+					PlantersState.Rewards[id] = {
+						Step = saved.Step,
+						Time = if type(saved.Time) == "number" then saved.Time else nil,
+					}
+				end
+			end
+		end
+
+		if type(content.RewardPlanters) == "table" then
+			for planter, id in content.RewardPlanters do
+				if type(planter) == "string" and type(id) == "string" then
+					PlantersState.RewardPlanters[planter] = id
 				end
 			end
 		end

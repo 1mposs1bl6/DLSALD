@@ -1,5 +1,6 @@
 const Types = require("@s/types")
 const Manager = require("@s/core/manager")
+const Tasks = require("@s/core/tasks")
 
 const State = require("@s/state")
 const Context = State.Context
@@ -13,9 +14,11 @@ const Move = require("@s/movement").Move
 const Services = require("@s/services")
 const Player = Services.LocalPlayer
 const WaitWhile = Services.WaitWhile
+const DiscardUnwanted = require("@s/features/sticker_discard").DiscardUnwanted
 
 const CHECK_INTERVAL = 5
 const RETRY_COOLDOWN = 60
+const DISCARD_INTERVAL = 60
 
 local next_check = 0
 local next_use = 0
@@ -52,6 +55,9 @@ end
 Manager.Add("stacker", function(context, rbc)
 	const now = os.clock()
 	if now < next_check or now < next_use then
+		return true
+	elseif not rbc and StateConfig.rbc_enabled and StateConfig.rbc_stacker and StateConfig.rbc_stacker_rbc then
+		--saves it for the challenge
 		return true
 	end
 
@@ -112,7 +118,25 @@ const function refresh()
 	Manager.Cancel("stacker", StateConfig.stacker, State.Task1, "Cancelled", true)
 end
 
+const function refresh_discard()
+	if not StateConfig.stacker_discard then
+		Tasks.Cancel("stacker_discard")
+		return
+	end
+
+	Tasks.Add("stacker_discard", function()
+		while true do
+			if State.Active then
+				DiscardUnwanted()
+			end
+			task.wait(DISCARD_INTERVAL)
+		end
+	end)
+end
+
 refresh()
+refresh_discard()
+Config.OnChange("stacker_discard", refresh_discard)
 Config.OnChange("stacker", refresh)
 Config.OnChange("stacker_tickets", refresh)
 Config.OnChange("stacker_stickers", refresh)

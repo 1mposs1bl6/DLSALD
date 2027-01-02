@@ -16,6 +16,9 @@ return UI.Tab("RBC", "rbxassetid://113324128574355", {
 			"White",
 			"Glitched",
 		}, nil, { Drives = true, Multiple = true }),
+		UI.Slider("Minimum Round (Drives)", "rbc_drives_round", 1, 25, 10, {
+			Tooltip = "Buys them with your Cogs before the next round, from this round on. They also cost honey, more every time.",
+		}),
 		UI.Switch("Quit When Reached Round", "rbc_quit_at_round", false),
 		UI.Switch(
 			"Disable RBC When Reached Round",
@@ -26,7 +29,10 @@ return UI.Tab("RBC", "rbxassetid://113324128574355", {
 		UI.Slider("Minimum Round", "rbc_disable_at_round_min", 4, 25, 15),
 		UI.Switch("Auto Buy Robo Pass", "rbc_buy_pass", false),
 		UI.Slider("Purchase Cooldown (mins)", "rbc_pass_cooldown", 0, 120, 0),
-		UI.Switch("Maintain 10x Precision", "rbc_precise", false, { Remote = true }),
+		UI.Switch("Maintain 10x Precision", "rbc_precise", false, {
+			Remote = true,
+			Tooltip = "Keeps the stacks up from this round on, even if Farm Precise is off",
+		}),
 		UI.Slider("Minimum Round (Precision)", "rbc_precise_min", 1, 15, 5),
 		UI.Switch("Reroll Bees For Digital", "rbc_reroll_bees", false),
 		UI.Slider("Maximum Rerolls (Bees)", "rbc_reroll_bees_max", 0, 5, 2),
@@ -40,11 +46,21 @@ return UI.Tab("RBC", "rbxassetid://113324128574355", {
 	}, { Enabled = true }),
 
 	UI.Folder("Toys", {
-		UI.Switch("Auto Boosters", "rbc_boosters", false),
-		UI.Switch("Only Use Boosters During RBC", "rbc_booster_srbc", false, { Indent = true }), --todo check what this was
+		UI.Switch("Auto Boosters", "rbc_boosters", false, {
+			Tooltip = "Uses the boosters, dice and Glitter you allowed in Toys > Boosters during a round",
+		}),
+		UI.Switch("Only Use Boosters During RBC", "rbc_booster_srbc", false, {
+			Indent = true,
+			Tooltip = "Saves them for the challenge while Auto RBC is on",
+		}),
 		UI.Slider("Minimum Round (Boosters)", "rbc_boosters_round", 1, 25, 20),
-		UI.Switch("Auto Sticker Stacker", "rbc_stacker", false),
-		UI.Switch("Only Use Stacker During RBC", "rbc_stacker_rbc", false, { Indent = true }), --todo check what this was
+		UI.Switch("Auto Sticker Stacker", "rbc_stacker", false, {
+			Tooltip = "Uses the stickers or Tickets you allowed in Toys > Sticker Stacker during a round",
+		}),
+		UI.Switch("Only Use Stacker During RBC", "rbc_stacker_rbc", false, {
+			Indent = true,
+			Tooltip = "Saves it for the challenge while Auto RBC is on",
+		}),
 		UI.Slider("Minimum Round (Stacker)", "rbc_stacker_round", 1, 25, 20),
 	}, { Enabled_D = true }),
 

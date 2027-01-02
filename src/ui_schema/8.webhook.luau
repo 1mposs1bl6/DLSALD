@@ -37,8 +37,11 @@ return UI.Tab("Webhook", "rbxassetid://10723426722", {
 	}, { Right = true, Enabled_D = true }),
 
 	UI.Folder("Graph Settings", {
-		UI.Switch("Enabled", "webhook_graph", false),
+		UI.Switch("Enabled", "webhook_graph", false, {
+			Tooltip = "Sends a graph of your honey and what Atlas spent its time on every hour. It also works with Enable Webhook off.",
+		}),
 		UI.TextBox("Webhook URL", "webhook_graph_url", "", { Local = true }),
+		UI.Label("Uses the webhook above if this is empty", nil, { Indent = true }),
 		UI.Button("Send Test (Graph)", "webhook_graph_test"),
 	}),
 

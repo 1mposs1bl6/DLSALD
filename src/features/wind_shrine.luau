@@ -8,6 +8,21 @@ const Remotes = require("@s/remotes")
 const WaitWhile = require("@s/services").WaitWhile
 const FormatNum = require("@s/utils/format").FormatNum
 
+--too rare to give away for a quest
+const KEPT_ITEMS: { [string]: boolean? } = {
+	Gold = true,
+	Diamond = true,
+	Mythic = true,
+	Star = true,
+	Ticket = true,
+	StarTreat = true,
+	RuneShard = true,
+	RuneShards = true,
+}
+
+--- What a quest wants us to donate
+local quest_offer: { Item: string, Amount: number }?
+
 const function normalize(name: string): string
 	return (string.gsub(string.lower(name), "%s", ""))
 end
@@ -38,6 +53,11 @@ end
 
 --- What to donate next. Cloud Vials go first once there are enough of them
 const function get_offer(data: Types.ClientStatCache): (string?, string?, number)
+	if quest_offer then
+		const egg = Remotes.EggTypes[quest_offer.Item :: Types.EggTypeName]
+		return quest_offer.Item, egg.DisplayName, quest_offer.Amount
+	end
+
 	if StateConfig.vials_donate then
 		const amount = math.floor(StateConfig.vials_min)
 		if (data.Eggs.CloudVial or 0) >= amount then
@@ -82,6 +102,27 @@ const function Donate(): boolean
 	end, 4) and not Context.Cancelled
 end
 
+const function CanQuestDonate(item: string): boolean
+	const egg = Remotes.EggTypes[item :: Types.EggTypeName]
+	return egg ~= nil and egg.DonatableToWindShrine == true and not KEPT_ITEMS[item]
+end
+
+--- Returns false if you don't have enough of it
+const function SetQuestOffer(item: string?, amount: number): boolean
+	quest_offer = nil
+
+	if
+		item
+		and amount >= 1
+		and CanQuestDonate(item)
+		and (Remotes.Cache().Eggs[item :: Types.EggTypeName] or 0) >= amount
+	then
+		quest_offer = { Item = item, Amount = amount }
+		return true
+	end
+	return false
+end
+
 const function CheckFavour()
 	const shrine = Remotes.Cache().WindShrine
 	const notify = assert(State.Notify)
@@ -92,5 +133,7 @@ return {
 	FindItem = FindItem,
 	GetCooldown = GetCooldown,
 	Donate = Donate,
+	CanQuestDonate = CanQuestDonate,
+	SetQuestOffer = SetQuestOffer,
 	CheckFavour = CheckFavour,
 }

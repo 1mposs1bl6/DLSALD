@@ -63,9 +63,11 @@ const toy_configs: { [string]: string } = {
 	["Sticker Printer"] = "printer",
 	["Wind Shrine"] = "windshrine",
 
-	--["Gummy Beacon"] = "gummy_beacon_activate",
-	--["Sticker Stack"] = "stacker",
-	--["Dapper Shop"] = "dapper",
+	Snowbear = "snowbear",
+	["Robo Party Cake"] = "roboparty_spawn",
+	["Gummy Beacon"] = "gummy_beacon_activate",
+
+	--the sticker stack and Dapper Bear's shop have their own tasks
 }
 
 const wealth_config = {

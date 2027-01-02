@@ -10,7 +10,7 @@ const Remotes = require("@s/remotes")
 const Materials = require("@s/features/materials")
 const Movement = require("@s/movement")
 
-type Cell = {
+export type Cell = {
 	X: number,
 	Y: number,
 	File: Types.BeeFile,
@@ -249,6 +249,11 @@ const function RoyalJelly(quest: Types.QuestData): boolean?
 end
 
 return {
+	GetCells = get_cells,
+	GetMissing = get_missing,
+	MoveToHive = move_to_hive,
+	UseOnBee = use_on_bee,
+
 	UseItem = UseItem,
 	Feed = Feed,
 	RoyalJelly = RoyalJelly,

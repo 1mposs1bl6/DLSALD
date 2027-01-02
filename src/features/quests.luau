@@ -9,6 +9,8 @@ const ReplicatedStorage = require("@s/services").ReplicatedStorage
 const Remotes = require("@s/remotes")
 const Cache = Remotes.Cache
 const IsPicked = require("@s/features/xmas_quests").IsPicked
+const Config = require("@s/core/config")
+const Bears = require("@s/utils/constants/bear_priority")
 
 export type QuestData = {
 	Title: string,
@@ -28,6 +30,7 @@ export type QuestData = {
 	Planter: string?,
 	Item: string?,
 	NectarType: string?,
+	Level: number?,
 	Anomaly: Types.AnomalyName?,
 }
 
@@ -239,6 +242,21 @@ const function get_quest_type(task_info: Types.QuestTask): string?
 	return nil
 end
 
+--- 0 if its quests aren't prioritised
+const function GetBearPriority(npc: string?): number
+	if npc and StateConfig.quest_bear_priority then
+		for _, bear in Bears do
+			--there are more Bee Bears and Gummy Bears
+			if string.find(npc, bear.Name, 1, true) then
+				const id = "quest_bear_prio_" .. bear.ID
+				const level = Config.Values[id .. "_level"]
+				return if Config.Values[id] ~= true then 0 elseif type(level) == "number" then level else 5
+			end
+		end
+	end
+	return 0
+end
+
 const function is_current(quest: QuestData): boolean
 	const current = StateQuests.Current
 	return current ~= nil and quest.Title == current.Title and quest.Description == current.Description
@@ -273,7 +291,11 @@ const function compare(a: QuestData, b: QuestData): boolean
 		return current_a
 	end
 
-	--todo quest_bear_priority
+	const bear_a, bear_b = GetBearPriority(a.NPC), GetBearPriority(b.NPC)
+	if bear_a ~= bear_b then
+		return bear_a > bear_b
+	end
+
 	const score_a, score_b = get_score(a), get_score(b)
 	if score_a ~= score_b then
 		return score_a > score_b
@@ -358,12 +380,14 @@ const function Refresh()
 						Title = display_name or quest_data.Name,
 						Description = description,
 						Theme = quest_data.Theme,
+						NPC = quest_data.NPC,
 					}
 
 					if quest_type == "Farm" or quest_type == "Goo" then
 						if StateConfig.quest_tools and task_info.Tag then
 							const collector = Remotes.Collectors[task_info.Tag]
 							if not collector or collector.Restricted then
+								table.insert(manual, { Title = quest.Title, Description = description })
 								continue
 							end
 
@@ -391,7 +415,6 @@ const function Refresh()
 						end
 
 						quest.Amount = amount
-						quest.NPC = quest_data.NPC
 
 						if is_zone then
 							quest.Type2 = "Field"
@@ -414,7 +437,6 @@ const function Refresh()
 							elseif task_info.Type == "Collect Tokens" then get_token_field(task_info.Tag)
 							else nil
 
-						quest.NPC = quest_data.NPC
 						if field and FieldNames[field] then
 							quest.Type2 = "Field"
 							quest.Field = field
@@ -425,7 +447,6 @@ const function Refresh()
 						table.insert(list, quest)
 					elseif quest_type == "Lob" then
 						StateQuests.Lobs = true
-						quest.NPC = quest_data.NPC
 						quest.Type2 = "Any"
 						table.insert(list, quest)
 					elseif quest_type == "Duped" then
@@ -434,7 +455,6 @@ const function Refresh()
 							continue
 						end
 
-						quest.NPC = quest_data.NPC
 						quest.Field = field
 						table.insert(list, quest)
 					elseif quest_type == "Petals" then
@@ -446,11 +466,9 @@ const function Refresh()
 
 						if field and FieldNames[field] then
 							quest.Field = field
-							quest.NPC = quest_data.NPC
 							table.insert(list, quest)
 						elseif not field and color then
 							quest.Color = color
-							quest.NPC = quest_data.NPC
 							table.insert(list, quest)
 						end
 					elseif
@@ -475,7 +493,13 @@ const function Refresh()
 						or quest_type == "Share"
 						or quest_type == "RJ"
 						or quest_type == "Donate"
+						or quest_type == "Level"
 					then
+						if quest_type == "Donate" then
+							quest.Item = task_info.Item
+						elseif quest_type == "Level" then
+							quest.Level = task_info.Level
+						end
 						quest.Progress = task_prog
 						table.insert(priority, quest)
 					elseif quest_type == "Puffshrooms" then
@@ -523,6 +547,21 @@ const function Refresh()
 	last_refresh = os.clock()
 	table.sort(list, compare)
 
+	if StateConfig.quest_bear_priority then
+		const order: { [QuestData]: number } = {}
+		for i, quest in priority do
+			order[quest] = i
+		end
+
+		table.sort(priority, function(a, b)
+			const bear_a, bear_b = GetBearPriority(a.NPC), GetBearPriority(b.NPC)
+			if bear_a ~= bear_b then
+				return bear_a > bear_b
+			end
+			return order[a] < order[b]
+		end)
+	end
+
 	--nectar last
 	table.sort(planters, function(a, b)
 		return a.Type ~= "Planter Nectar" and b.Type == "Planter Nectar"
@@ -539,6 +578,7 @@ end
 
 return {
 	State = StateQuests,
+	GetBearPriority = GetBearPriority,
 	IsEnabled = IsEnabled,
 	Refresh = Refresh,
 	Reset = Reset,

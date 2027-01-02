@@ -4,7 +4,7 @@ const Field = require("@s/movement/field")
 
 const Nectars = require("@s/utils/constants/planters/nectars")
 const PlanterNames = require("@s/utils/constants/planters/planter_names")
-const WaxPlanters = require("@s/utils/constants/planters/wax_planters")
+const Rewards = require("@s/utils/constants/planters/rewards")
 
 --todo if no planters planted with more available show why it doesnt plant, like all motivating fields disabled
 const PLANTERS_WITH_NONE = { "None" }
@@ -138,15 +138,16 @@ return UI.Tab("Planters", "rbxassetid://10747362748", {
 	),
 
 	UI.Folder("Monthly Rewards", {
-		UI.Label("This is not done yet"),
-		UI.Switch("Auto Monthly Rewards", "planters_rewards_enabled", false),
+		UI.Switch("Auto Monthly Rewards", "planters_rewards_enabled", false, {
+			Tooltip = "Plants in the fields where planters drop extra items once in a while. Goes before your normal planters, after quests.",
+		}),
 		UI.Switch("Farm Swirled Wax", "planters_rewards_swirled", false),
-		UI.Dropdown("Swirled Wax Planters", "planters_rewards_swirled_p", WaxPlanters, nil, {
+		UI.Dropdown("Swirled Wax Planters", "planters_rewards_swirled_p", Rewards.SwirledPlanters, nil, {
 			Planter = true,
 			Multiple = true,
 		}),
 		UI.Switch("Farm Caustic Wax", "planters_rewards_caustic", false),
-		UI.Dropdown("Caustic Wax Planters", "planters_rewards_caustic_p", WaxPlanters, nil, {
+		UI.Dropdown("Caustic Wax Planters", "planters_rewards_caustic_p", Rewards.CausticPlanters, nil, {
 			Planter = true,
 			Multiple = true,
 		}),

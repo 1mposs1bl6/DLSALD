@@ -19,12 +19,18 @@ const Movement = require("@s/movement")
 const GetPath = require("@s/movement/pathfinding").GetPath
 
 const Equip = require("@s/features/equipment").Equip
+const QuestTool = require("@s/features/quest_tool")
 const Materials = require("@s/features/materials")
 const QuestNpcs = require("@s/features/quest_npcs")
 
 const Amulets = require("@s/features/amulets")
 const Cogmowers = require("@s/features/cogmowers")
 const Mondo = require("@s/features/mondo")
+const Precise = require("@s/features/precise")
+const Boosters = require("@s/features/boosters")
+const Drives = require("@s/features/drives")
+const FormatNum = require("@s/utils/format").FormatNum
+const DriveShop = require("@s/movement/shops").DigitalBeeShop
 const RBC = require("@s/features/rbc")
 const StateRBC = RBC.State
 
@@ -43,16 +49,13 @@ const WINDOW_TIMEOUT = 15
 const MAX_FAILS = 4
 const FAIL_COOLDOWN = 120
 
---options in the menu which aren't made yet
-const UNSUPPORTED: { [string]: string } = {
-	rbc_precise = "Maintain 10x Precision",
-	rbc_boosters = "Auto Boosters",
-	rbc_stacker = "Auto Sticker Stacker",
-}
+const MAX_DRIVES = 10
+const DRIVE_COOLDOWN = 60
 
 local next_talk = 0
 local fails = 0
 local last_pass: number?
+local next_drive = 0
 
 --the step which was already answered, by its PhaseTime
 local answered: number?
@@ -200,6 +203,51 @@ const function buy_pass(data: Types.ClientStatCache): boolean
 	end, 5) and not Context.Cancelled
 end
 
+--- Spends Cogs on the selected drives between two rounds. Returns false if something else has to be done first
+const function buy_drives(round: number, data: Types.ClientStatCache): boolean
+	if
+		round < StateConfig.rbc_drives_round
+		or os.clock() < next_drive
+		or not next(StateConfig.rbc_buy_drives)
+		or not Drives.GetNext(data)
+	then
+		return true
+	end
+
+	next_drive = os.clock() + DRIVE_COOLDOWN
+	const console = assert(State.Console)
+	console.Status(true, "Buying drives")
+
+	if not go_to(DriveShop, "Robo Bear's Shop") then
+		return false
+	end
+
+	for _ = 1, MAX_DRIVES do
+		const drive = if Context.Cancelled then nil else Drives.GetNext(Remotes.Cache())
+		if not drive then
+			break
+		end
+
+		console.Status(true, `Buying a {drive.Name} Drive for {FormatNum(drive.Honey)} honey`)
+		if not Drives.Buy(drive) then
+			console.Warn(`Couldn't buy a {drive.Name} Drive`)
+			break
+		end
+		task.wait(0.5)
+	end
+	return not Context.Cancelled
+end
+
+--- Runs the sticker stacker as a part of the challenge. Returns true if there was nothing to do
+const function use_stacker(context: Types.Context): boolean
+	for _, entry in Manager.Queue do
+		if entry.Name == "stacker" then
+			return entry.FN(context, true) ~= false
+		end
+	end
+	return true
+end
+
 --- Equips the mask and tool for the next round
 const function equip(round: number)
 	const color = string.lower(StateConfig.rbc_preset)
@@ -299,6 +347,17 @@ const function play_round(
 		return false
 	end
 
+	const round = challenge.Round
+	Precise.Status.Maintain = StateConfig.rbc_precise and round >= StateConfig.rbc_precise_min
+
+	if not done then
+		if StateConfig.rbc_boosters and round >= StateConfig.rbc_boosters_round and Boosters.UseToys() ~= nil then
+			return false
+		elseif StateConfig.rbc_stacker and round >= StateConfig.rbc_stacker_round and not use_stacker(context) then
+			return false
+		end
+	end
+
 	const field = RBC.GetField(quest, progress)
 	if field ~= State.FieldName then
 		Field.Set(field, true)
@@ -306,7 +365,11 @@ const function play_round(
 
 	const in_field = Field.Find(State.Root.Position) == field
 	if in_field then
-		Materials.RunRBC(challenge.Round, data)
+		Materials.RunRBC(round, data)
+
+		if StateConfig.rbc_boosters and round >= StateConfig.rbc_boosters_round and not done then
+			Boosters.UseItems(StateConfig.boosters_wanted, field)
+		end
 	end
 
 	if quest and StateConfig.rbc_goo_method == "Gumdrops" and in_field then
@@ -319,7 +382,7 @@ const function play_round(
 	end
 
 	const console = assert(State.Console)
-	console.Status(true, `RBC round {challenge.Round} in {field}`)
+	console.Status(true, `RBC round {round} in {field}`)
 	return "farm"
 end
 
@@ -357,6 +420,7 @@ Manager.Add("rbc", function(context)
 	if challenge and RBC.IsRunning(challenge) then
 		return play_round(context, challenge, data)
 	end
+	Precise.Status.Maintain = false
 
 	--the menus task already picked the option in their dialog
 	if os.clock() - StateRBC.PickedTime < WINDOW_TIMEOUT then
@@ -379,7 +443,12 @@ Manager.Add("rbc", function(context)
 	end
 
 	if challenge then
-		equip(RBC.GetRound(challenge))
+		const round = RBC.GetRound(challenge)
+		if not buy_drives(round, data) then
+			return false
+		end
+
+		equip(round)
 		return if Context.Cancelled then false else talk(RBC.OPTIONS.Round, data)
 	end
 
@@ -389,25 +458,18 @@ Manager.Add("rbc", function(context)
 		return if Context.Cancelled then false else wait_and_farm("No Robo Pass, farming until you have one", 15)
 	end
 
+	--a quest could have changed it to a weak one
+	if not QuestTool.Restore() then
+		return false
+	end
 	return talk(RBC.OPTIONS.Start, data)
 end)
 
 const function refresh()
 	const enabled = StateConfig.rbc_enabled
-	next_talk, fails = 0, 0
+	next_talk, next_drive, fails = 0, 0, 0
 	last_notice, last_problem = nil, nil
-
-	if enabled then
-		for id, name in UNSUPPORTED do
-			if Config.Values[id] then
-				notice(`"{name}" isn't supported yet and does nothing`)
-			end
-		end
-
-		if next(StateConfig.rbc_buy_drives) then
-			notice('"Drives To Buy" isn\'t supported yet and does nothing')
-		end
-	end
+	Precise.Status.Maintain = false
 
 	Manager.Cancel("rbc", enabled, State.Task1, "Cancelled", true)
 end

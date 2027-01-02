@@ -12,7 +12,8 @@ export type ItemData = {
 
 export type EquipData = {
 	Type: string,
-	Category: "Accessory" | "Collector",
+	Category: "Accessory" | "Collector" | "Eggs" | "Bundle",
+	Amount: number?,
 }
 
 export type StatModifier = {
@@ -44,6 +45,7 @@ export type Events = {
 	ClientAcceptAmulet: (group: string, name: string, description: string) -> (),
 
 	-- RemoteFunctions
+	BlenderCommand: (command: string, order: { Recipe: string, Count: number }?) -> Types.BlenderOrder?,
 	WindShrineDonation: (item: string, amount: number) -> (),
 	ItemPackageEvent: (action: string, data: EquipData) -> boolean,
 	ConstructHiveCellFromEgg: (

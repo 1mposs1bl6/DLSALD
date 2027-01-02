@@ -35,5 +35,4 @@ OnChange("dashboard_copy", function()
 	notify("Dashboard", "Copied the link!")
 end)
 
---todo graph
 return nil

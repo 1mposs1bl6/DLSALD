@@ -132,6 +132,7 @@ export type SliderOptions = {
 	read Scale: boolean?,
 	read Step: number?,
 	read Indent: boolean?,
+	read Tooltip: string?,
 	read ShowIf: ShowIf?,
 }
 

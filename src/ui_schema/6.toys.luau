@@ -47,8 +47,10 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 		}),
 
 		UI.Folder("Gummy Beacon", {
-			UI.Switch("Auto Gummy Beacon", "gummy_beacon", false),
-			UI.Switch("Auto Activate", "gummy_beacon_activate", false),
+			UI.Switch("Auto Gummy Beacon", "gummy_beacon", false, {
+				Tooltip = "Farms the 5 fields Gummy Bear shoots at, for a minute each.",
+			}),
+			UI.Switch("Auto Activate", "gummy_beacon_activate", false, { Cannon = true }),
 			UI.Dropdown("Allowed Fields", "gummy_beacon_fields_bl", nil, {}, {
 				Field = true,
 				Multiple = true,
@@ -85,7 +87,9 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 
 			UI.Slider("Minimum Field Boost To Farm", "boosters_min", 1, 4, 1),
 			UI.Slider("Wanted Field Boost", "boosters_wanted", 1, 4, 1),
-			UI.Slider("Min Time Left To Roll Dice", "boosters_dice_time", 0, 120, 90),
+			UI.Slider("Min Time Left To Roll Dice", "boosters_dice_time", 0, 120, 90, {
+				Tooltip = "In seconds. Dice aren't used on a boost that runs out sooner than this.",
+			}),
 		}, { Enabled = true }),
 
 		UI.Folder("Wind Shrine", {
@@ -134,15 +138,26 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 		}, { Enabled = true }),
 
 		UI.Folder("Dapper Bear Shop", {
-			UI.Switch("Auto Buy Beequips", "dapper", false),
-			UI.Slider("Allowed Slots", "dapper_slots", 1, 5, 5),
+			UI.Switch("Auto Buy Beequips", "dapper", false, {
+				Tooltip = "Buys the beequips turned on in Beequips To Buy. This spends the honey and items Dapper Bear asks for.",
+			}),
+			UI.Slider("Allowed Slots", "dapper_slots", 1, 6, 6, {
+				Tooltip = "How many of their 6 offers are used, starting with the first one",
+			}),
 			UI.Button("Beequips To Buy", "bqs_buy_open"),
 
-			UI.Switch("Auto Delete Beequips", "bq_del", false),
+			UI.Switch("Auto Delete Beequips", "bq_del", false, {
+				Confirm = "Permanently delete the beequips turned on in Configure Delete? Only from the storage and the inbox.",
+				ConfirmOn = "Enable",
+			}),
 			UI.Button("Configure Delete", "bqs_del_open"),
 
-			UI.Switch("Show Real Potential", "bq_real_pot", false),
-			UI.Switch("Show Wax Predictor", "bq_wax_predictor", false),
+			UI.Switch("Show Real Potential", "bq_real_pot", false, {
+				Tooltip = "Shows the exact stars when you open a beequip",
+			}),
+			UI.Switch("Show Wax Predictor", "bq_wax_predictor", false, {
+				Tooltip = "Shows what each wax could add when you open a beequip, and how likely that is. Nobody can know which one it will be.",
+			}),
 		}, { Right = true, Enabled_D = true }),
 	}),
 
@@ -153,7 +168,10 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 		}, { Enabled = true }),
 
 		UI.Folder("Nectar Condenser", {
-			UI.Switch("Auto Nectar Condenser", "condenser", false),
+			UI.Switch("Auto Nectar Condenser", "condenser", false, {
+				Bee = 35,
+				Tooltip = "Turns 12 hours of a selected nectar into a vial, up to 10 vials of each",
+			}),
 			UI.Dropdown("Nectars", "condenser_nectars", Nectars, nil, { Multiple = true }),
 		}, { Right = true, Enabled_D = true }),
 

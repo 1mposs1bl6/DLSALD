@@ -74,7 +74,9 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 		}),
 
 		UI.Folder("Badges", {
-			UI.Switch("Farm Badges", "badges", false),
+			UI.Switch("Farm Badges", "badges", false, {
+				Tooltip = "Farms the allowed fields until their badges have the highest level, one badge after another. Quests come first. Does nothing while Farm Lowest Pollen Badge is on.",
+			}),
 			UI.Switch("Farm Lowest Pollen Badge", "badges_low", false, {
 				Tooltip = "For guiding alts: farms the allowed field you've collected the least pollen from. Guiding Stars go to one of the 5 fields with the least pollen. Stops when no other field has less than the one in Stop At Field, and then farms your normal field. Quests come first.",
 			}),
@@ -98,7 +100,9 @@ return UI.Tab("Farming", "rbxassetid://10723407389", {
 				"Lowest Level",
 				"Lowest Pollen Needed",
 			}, "Lowest Pollen Needed"),
-			UI.Switch("Auto Claim Badges", "badges_claim", false),
+			UI.Switch("Auto Claim Badges", "badges_claim", false, {
+				Tooltip = "Claims every badge that's done, not only the ones of fields.",
+			}),
 		}),
 	}),
 	UI.NavBar("Tokens", {

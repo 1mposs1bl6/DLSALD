@@ -17,6 +17,7 @@ const Websocket = require("@s/integrations/websocket")
 const RBCMobsToggle = require("@s/listeners/hooks/rbc_mobs")
 
 OnChange("enable_websocket", Websocket.Connect)
+OnChange("anonymous", require("@s/features/anonymous"))
 
 OnChange("color", function(value)
 	if type(value) == "string" then

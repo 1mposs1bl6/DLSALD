@@ -105,7 +105,7 @@ const function dropdown(
 end
 
 --- `options`: `Scale` (full folder width),
---- `Release`, `NoTextBox`, `Step`, `ShowIf`, `Indent`.
+--- `Release`, `NoTextBox`, `Step`, `ShowIf`, `Indent`, `Tooltip`.
 const function slider(
 	title: string,
 	id: string,

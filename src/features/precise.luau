@@ -40,8 +40,13 @@ const START_SLACK = 0.15
 const Sets: { PreciseSet } = {}
 local current: PreciseSet?
 
---- `Walking`: other new targets shouldn't interrupt us
-const Status = { Walking = false }
+--- `Walking`: other new targets shouldn't interrupt us. `Maintain`: RBC wants stacks in this round
+const Status = { Walking = false, Maintain = false }
+
+--- If sets should be walked over
+const function IsEnabled(): boolean
+	return StateConfig.precise or Status.Maintain
+end
 
 const function remove_old_sets()
 	for i = #Sets, 1, -1 do
@@ -128,6 +133,7 @@ const function WantsMark(): boolean
 	const started, combo = GetBuffInfo("Precision")
 	if
 		not StateConfig.precise_mark
+		or Status.Maintain
 		or not started
 		or combo ~= MAX_STACKS
 		or workspace:GetServerTimeNow() - started >= 30
@@ -390,6 +396,7 @@ return {
 	Add = Add,
 	Finish = Finish,
 
+	IsEnabled = IsEnabled,
 	NeedsStacks = NeedsStacks,
 	WantsMark = WantsMark,
 	GetMark = GetMark,

@@ -30,7 +30,8 @@ const function CreateEmbed(title: string, description: string?): WebhookEmbed
 	}
 end
 
-const function Post(embeds: { WebhookEmbed }?, image: string?, content: string?): boolean
+--- `url`: another webhook than the one in the settings
+const function Post(embeds: { WebhookEmbed }?, image: string?, content: string?, url: string?): boolean
 	const json = HttpService:JSONEncode({
 		username = "Atlas BSS",
 		avatar_url = GetUrl("icon.png"),
@@ -54,7 +55,7 @@ const function Post(embeds: { WebhookEmbed }?, image: string?, content: string?)
 
 	return HttpRequest({
 		Method = "POST",
-		Url = StateConfig.webhook_url,
+		Url = url or StateConfig.webhook_url,
 		Headers = { ["Content-Type"] = content_type },
 		Body = body,
 	}, "Failed to send webhook:") ~= nil

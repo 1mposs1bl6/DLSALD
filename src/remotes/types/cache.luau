@@ -24,6 +24,7 @@ export type AbilityData = {
 export type BeeFile = {
 	Type: string,
 	Lvl: number,
+	Bond: number?,
 	Mutas: { unknown }?,
 	Traits: { string }?,
 	Equips: { unknown }?,
@@ -54,10 +55,19 @@ export type BeequipFile = {
 	T: Types.BeequipTypeName,
 	Q: number,
 	IDs: { number },
+
+	--waxes: type, if it worked, roll
+	W: { { number | boolean } }?,
 }
 
 export type BeequipEntry = BeequipFile & {
 	File: BeequipFile?,
+}
+
+export type BlenderOrder = {
+	Recipe: string,
+	Count: number,
+	StartTime: number,
 }
 
 export type ClientStatCache = {
@@ -69,12 +79,16 @@ export type ClientStatCache = {
 		Storage: { BeequipEntry },
 		Inbox: { BeequipEntry },
 	},
+	BlenderState: BlenderOrder?,
 	Collectors: { string },
 	Eggs: { [Types.EggTypeName]: number? },
 	EquippedParachute: string,
 	EquippedSprinkler: string,
 	Groups: { number },
 	HiveBalloon: HiveBalloonData?,
+	LoadTime: number?,
+	OfflineProgressTime: number?,
+	PlaytimeAtLoad: number?,
 	Honeycomb: HoneycombData?,
 	MiscInfo: {
 		DBDrives: { Counts: { number } }?,

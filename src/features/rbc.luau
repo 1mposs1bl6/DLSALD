@@ -184,6 +184,7 @@ const function ChooseBee(
 	const preset = StateConfig.rbc_preset
 	local best: number?
 	local best_score = -math.huge
+	local wanted = false
 
 	for i, option in options do
 		const bee = Remotes.StatTools.GetBeeFile(data, option[1], option[2])
@@ -195,7 +196,15 @@ const function ChooseBee(
 
 		const bee_type = Remotes.BeeTypes:Get(bee.Type)
 		const color = if bee_type then bee_type.ColorType else nil
-		const score = (if color == preset then 1000 elseif not color or color == "White" then 500 else 0) + bee.Lvl
+		local score = (if color == preset then 1000 elseif not color or color == "White" then 500 else 0) + bee.Lvl
+
+		--selected in Configure Bee Priority
+		const id = `rbc_bee_{string.lower(bee.Type)}`
+		const priority = Values[id .. "_prio"]
+		if Values[id] == true then
+			score += 10000 * if type(priority) == "number" then priority else 1
+			wanted = true
+		end
 
 		if score > best_score then
 			best = i
@@ -204,6 +213,7 @@ const function ChooseBee(
 	end
 
 	const reroll = StateConfig.rbc_reroll_bees
+		and not wanted
 		and State.BeeRerolls < StateConfig.rbc_reroll_bees_max
 		and (data.Eggs.Cog or 0) >= Remotes.RBCConstants.GetBeeRerollCost(
 			math.max(State.BeeRerolls, challenge.RoundBeeRerolls or 0),

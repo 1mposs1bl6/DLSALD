@@ -35,6 +35,7 @@ return UI.Tab("Settings", Utils.SettingsIcon, {
 
 		UI.TextBox("Window Title", "window_title", ""),
 		UI.TextBox("Window Background", "window_background", ""),
+		UI.Label("The ID of an image on Roblox", nil, { Indent = true }),
 		UI.TextBox("Window Scale", "window_scale", nil, { Number = true }),
 		UI.ColorPicker("Configure Color", "color", `#{Utils.OriginalColor:ToHex()}`),
 	}, { Enabled_D = true }),

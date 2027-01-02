@@ -19,6 +19,7 @@ const StateQuests = Quests.State
 const QuestTasks = StateQuests.Tasks
 const QuestNpcs = require("@s/features/quest_npcs")
 const QuestMobs = require("@s/features/quest_mobs")
+const QuestTool = require("@s/features/quest_tool")
 
 const CHECK_INTERVAL = 1
 
@@ -139,6 +140,12 @@ const function get_best_field(): (string?, Types.QuestData?)
 		end
 	end
 
+	--the highest one decides, the other quests only matter if it can be done in more than one field
+	local top_bear = 0
+	for _, quest in quests do
+		top_bear = math.max(top_bear, Quests.GetBearPriority(quest.NPC))
+	end
+
 	local best: string?, best_quest: Types.QuestData?
 	local best_score = 0
 
@@ -163,6 +170,9 @@ const function get_best_field(): (string?, Types.QuestData?)
 				else 1
 
 			if StateConfig.quest_xmas_prio and quest.Theme == "Xmas" then
+				value *= 100
+			end
+			if top_bear > 0 and Quests.GetBearPriority(quest.NPC) == top_bear then
 				value *= 100
 			end
 
@@ -266,6 +276,9 @@ const function choose_field(now: number)
 	if not quest_field then
 		quest_field, StateQuests.Current = get_best_field()
 	end
+	if not quest_field then
+		quest_field, StateQuests.Current = QuestTool.GetField()
+	end
 
 	if quest_field ~= old or not staying then
 		Stay.Chosen = now
@@ -317,6 +330,25 @@ Manager.Add("quests", function(context)
 	table.clear(QuestTasks)
 	const field = quest_field
 
+	if not context.Passive then
+		const quest = StateQuests.Current
+		const tool = if field and quest and quest.Type == "Tool" then quest.Tool else nil
+
+		if tool then
+			if not QuestTool.Use(tool) then
+				--look for something else if it can't be equipped
+				next_check = 0
+				return context.Cancelled == nil
+			end
+		elseif QuestTool.IsChanged() then
+			if not QuestTool.Restore() then
+				return false
+			elseif not Quests.IsEnabled() and not QuestTool.IsChanged() then
+				Manager.EnabledTasks.quests = nil
+			end
+		end
+	end
+
 	if not field or context.Passive and field ~= State.FieldName then
 		return true
 	end
@@ -355,7 +387,8 @@ const function refresh()
 	quest_field = nil
 
 	const enabled = Quests.IsEnabled()
-	Manager.Cancel("quests", enabled, State.Task1, "Cancelled", true)
+	--it has to equip your old tool again
+	Manager.Cancel("quests", enabled or QuestTool.IsChanged(), State.Task1, "Cancelled", true)
 	Manager.Cancel("quests_priority", enabled, State.Task1, "Cancelled", true)
 	Manager.Cancel("claim_quests", QuestNpcs.IsEnabled(), State.Task1, "Cancelled", true)
 	AnomaliesToggle()
@@ -378,6 +411,7 @@ for _, name in
 		"quest_lobs",
 		"quest_runes",
 		"quest_anomalies",
+		"quest_tools",
 	}
 do
 	Config.OnChange(name, refresh)

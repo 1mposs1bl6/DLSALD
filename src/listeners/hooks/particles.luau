@@ -250,7 +250,7 @@ const function on_event(name: string, t: unknown): ...unknown
 			if
 				data.Player == Player
 				and (
-					StateConfig.precise
+					PreciseSets.IsEnabled()
 					or StateConfig.precise_mark
 					or StateConfig.convert_precise_stand
 					or StateConfig.xflame

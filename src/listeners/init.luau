@@ -10,6 +10,7 @@ const PassivesToggle = require("@s/listeners/events/passives")
 PassivesToggle()
 
 require("@s/listeners/hooks/alerts")
+require("@s/listeners/hooks/beequips")
 require("@s/listeners/hooks/monsters")
 require("@s/listeners/hooks/movement")
 require("@s/listeners/hooks/particles")

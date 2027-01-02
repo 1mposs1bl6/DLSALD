@@ -3,6 +3,8 @@ const Blooms, Petals = unpack(require("@s/ui_modals/schema/petal_priorities"))
 const Stacker, Discard = unpack(require("@s/ui_modals/schema/stickers"))
 
 const CreateSwitchList = require("@s/ui_modals/switch_list")
+const BeequipsBuy, BeequipsDelete = unpack(require("@s/ui_modals/schema/beequips"))
+const PlanterRewards = require("@s/ui_modals/schema/planter_rewards")
 
 const AmuletKinds = require("@s/utils/constants/amulets").List
 const AmuletTabs = require("@s/ui_modals/schema/amulets")
@@ -39,9 +41,29 @@ return {
 	),
 
 	Amulets = Amulets,
+	BeequipsBuy = CreateSwitchList(
+		BeequipsBuy,
+		"Buys these as soon as Dapper Bear sells one with enough stars. This spends honey and items."
+	),
+	BeequipsDelete = CreateSwitchList(
+		BeequipsDelete,
+		"Deletes these for good if they have fewer stars. Never touches your case, or one with waxes on it."
+	),
+	BearPriority = CreateSwitchList(
+		require("@s/ui_modals/schema/bear_priority"),
+		"Quests of these are done first while Prioritise Bears is on. The highest number wins, the others come after them."
+	),
+	PlanterRewards = CreateSwitchList(
+		PlanterRewards,
+		"Needs the planter in your inventory. Rewards with more fields are planted in all of them, one after another."
+	),
 	RBCUpgrades = CreateSwitchList(
 		require("@s/ui_modals/schema/rbc_upgrades"),
 		"Only buys the upgrades which are on here, in any round you don't skip."
+	),
+	RBCBees = CreateSwitchList(
+		require("@s/ui_modals/schema/rbc_bees"),
+		"Picks these first in the challenge, the highest priority wins. Digital Bees always come before them."
 	),
 	RBCMaterials = CreateSwitchList(
 		require("@s/ui_modals/schema/rbc_materials"),
@@ -64,6 +86,11 @@ return {
 		require("@s/ui_modals/schema/memory_match"),
 		Petals,
 		require("@s/ui_modals/schema/priority_tokens"),
+		BeequipsBuy,
+		BeequipsDelete,
+		PlanterRewards,
+		require("@s/ui_modals/schema/bear_priority"),
+		require("@s/ui_modals/schema/rbc_bees"),
 		require("@s/ui_modals/schema/rbc_materials"),
 		require("@s/ui_modals/schema/rbc_upgrades"),
 		require("@s/ui_modals/schema/smiley"),

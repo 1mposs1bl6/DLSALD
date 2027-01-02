@@ -76,4 +76,11 @@ end
 const particles = workspace.Particles
 Listeners.Add("particles1", particles.ChildAdded:Connect(added))
 Listeners.Add("particles2", particles.ChildRemoved:Connect(removed))
+
+--a Guiding Star stays for 10 minutes
+for _, instance in particles:GetChildren() do
+	if instance.Name == "Guiding Star" then
+		guiding[instance] = {}
+	end
+end
 return nil

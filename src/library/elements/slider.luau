@@ -1,4 +1,5 @@
 const Types = require("@s/types")
+const State = require("@s/state")
 const Config = require("@s/core/config")
 const GetSliderValue = Config.GetSliderValue
 
@@ -104,6 +105,7 @@ return function(
 	const text_box = instance.TextBox
 
 	const indent = if options then options.Indent else nil
+	const tooltip = if options then options.Tooltip else nil
 	const scale = if options then options.Scale else nil
 	const step = if options then options.Step else nil
 	const release = if options then options.Release else nil
@@ -192,21 +194,40 @@ return function(
 	end)
 
 	local row: Frame = instance
-	if indent then
+	if indent or tooltip then
 		row = Instance.new("Frame")
 		row.BackgroundTransparency = 1
 		row.Size = instance.Size
 
+		const left = if indent then 22 else 0
+		instance.Position = UDim2.fromOffset(left, 0)
+		instance.Size = UDim2.new(1, -left - (if tooltip then 19 else 0), 1, 0)
+		instance.Parent = row
+	end
+
+	if indent then
 		const icon = Instance.new("ImageLabel")
 		icon.BackgroundTransparency = 1
 		icon.Image = Utils.IndentIcon
 		icon.Position = UDim2.fromOffset(5, 4)
 		icon.Size = UDim2.fromOffset(12, 12)
 		icon.Parent = row
+	end
 
-		instance.Position = UDim2.fromOffset(22, 0)
-		instance.Size = UDim2.new(1, -22, 1, 0)
-		instance.Parent = row
+	if tooltip then
+		const info = Instance.new("ImageButton")
+		info.AutoButtonColor = false
+		info.BackgroundTransparency = 1
+		info.Image = "rbxassetid://10723415903"
+		info.ImageTransparency = 0.5
+		info.Position = UDim2.new(1, -15, 0, 2.5)
+		info.Size = UDim2.fromOffset(15, 15)
+		info.Parent = row
+
+		info.Activated:Connect(function()
+			const notify = assert(State.Notify)
+			notify(title, tooltip)
+		end)
 	end
 
 	ShowIf.Bind(row, options and options.ShowIf)

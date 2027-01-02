@@ -19,11 +19,35 @@ const ShopMap = {
 	["Demon Mask"] = Shops.LavaShop,
 	["Honey Mask"] = Shops.MasterRoomShop,
 	["Petal Wand"] = Shops["Petal Shop"],
+
+	Scooper = Shops.BasicShop,
+	Rake = Shops.BasicShop,
+	Clippers = Shops.BasicShop,
+	Magnet = Shops.BasicShop,
+	Vacuum = Shops.BasicShop,
+	["Super-Scooper"] = Shops.ProShop,
+	Pulsar = Shops.ProShop,
+	["Electro-Magnet"] = Shops.ProShop,
+	Scissors = Shops.ProShop,
+	["Honey Dipper"] = Shops.ProShop,
+	["Bubble Wand"] = Shops.BlueHQ,
+	Scythe = Shops.RedHQ,
+	["Golden Rake"] = Shops.Mountaintop,
+	["Spark Staff"] = Shops.Mountaintop,
+	["Porcelain Dipper"] = Shops.Mountaintop,
 }
 
 const failed_end_times: {
 	[string]: number?,
 } = {}
+
+--- If you own this tool and we know where to equip it
+const function CanEquip(tool: string): boolean
+	const failed_end_time = failed_end_times[tool]
+	return ShopMap[tool] ~= nil
+		and (not failed_end_time or os.clock() >= failed_end_time)
+		and table.find(Remotes.Cache().Collectors, tool) ~= nil
+end
 
 const function Equip(item: string, silent: boolean?): boolean
 	const failed_end_time = failed_end_times[item]
@@ -104,6 +128,7 @@ end
 end ]]
 
 return {
+	CanEquip = CanEquip,
 	Equip = Equip,
 	--DemonMask = DemonMask,
 }

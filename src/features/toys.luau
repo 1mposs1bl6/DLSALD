@@ -25,6 +25,9 @@ export type Toy = {
 	Position: Vector3,
 }
 
+--until the Snowbear or the robots are there
+const START_TIME = 6
+
 const toy_cooldowns: { [string]: number } = {}
 const toy_playtime_cooldowns: { [string]: number } = {}
 
@@ -84,6 +87,13 @@ const function checks(name: string, data: Types.ClientStatCache): boolean
 		(name == "Mythic Meteor Shower" or name == "Free Royal Jelly Dispenser" or name == "Gummy Beacon")
 		and not StateConfig.cannon
 	then
+		return false
+	end
+
+	--it spawns there
+	if name == "Snowbear" and not Field.FieldNames["Spider Field"] then
+		return false
+	elseif name == "Robo Party Cake" and not StateConfig.roboparty then
 		return false
 	end
 
@@ -358,6 +368,12 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 
 		-- menus task will handle it
 		return false
+	elseif name == "Snowbear" or name == "Robo Party Cake" then
+		--their own tasks take over as soon as it starts
+		WaitWhile(function()
+			return not Context.Cancelled
+		end, START_TIME)
+		return not Context.Cancelled
 	elseif sprouts then
 		const activated2 = WaitWhile(function()
 			if Context.Cancelled then

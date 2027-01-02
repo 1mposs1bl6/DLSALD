@@ -15,6 +15,10 @@ const QuestMobs = require("@s/features/quest_mobs")
 const Runes = require("@s/features/runes")
 const AnomalyFields = require("@s/features/anomalies").Fields
 const Toys = require("@s/features/toys")
+const WindShrine = require("@s/features/wind_shrine")
+const CanEquip = require("@s/features/equipment").CanEquip
+const Craft = require("@s/features/quest_craft")
+const LevelUp = require("@s/features/quest_levels")
 
 const CHECK_INTERVAL = 1
 const TOY_RETRY = 30
@@ -32,14 +36,19 @@ const SUPPORTED: { [string]: boolean? } = {
 	--done by the ant_challenge task
 	Ant = true,
 	Anomaly = true,
+	Craft = true,
+	Donate = true,
 	Feed = true,
 	Items = true,
+	Level = true,
 	Match = true,
 	Mob = true,
 	Rage = true,
 	RJ = true,
 	Rune = true,
 	Share = true,
+	--done by the quests task
+	Tool = true,
 	Toy = true,
 }
 
@@ -57,13 +66,24 @@ const function report(title: string, description: string)
 end
 
 --- Lists tasks the player has to do or enable, once each
+const function is_manual(quest: Types.QuestData): boolean
+	if quest.Type == "Mob" then
+		return not QuestMobs.HasSpawner(quest.MonsterType)
+	elseif quest.Type == "Tool" then
+		return not quest.Tool or not CanEquip(quest.Tool)
+	elseif quest.Type == "Donate" then
+		return not quest.Item or not WindShrine.CanQuestDonate(quest.Item)
+	end
+	return not SUPPORTED[quest.Type]
+end
+
 const function report_manual()
 	for _, quest in StateQuests.Manual do
 		report(quest.Title, quest.Description)
 	end
 
 	for _, quest in StateQuests.Priority do
-		if not SUPPORTED[quest.Type] or quest.Type == "Mob" and not QuestMobs.HasSpawner(quest.MonsterType) then
+		if is_manual(quest) then
 			report(quest.Title, quest.Description)
 		end
 	end
@@ -76,7 +96,7 @@ const function do_toy(name: string, title: string): boolean?
 		return nil
 	end
 
-	const toy = workspace.Toys:FindFirstChild(name)
+	const toy = (if name == "Wind Shrine" then workspace.NPCs else workspace.Toys):FindFirstChild(name)
 	const platform = if toy then toy:FindFirstChild("Platform") else nil
 
 	if not toy or not platform or not platform:IsA("BasePart") or name == "Glue Dispenser" then
@@ -111,6 +131,21 @@ const function do_toy(name: string, title: string): boolean?
 	}, path)
 end
 
+--- Returns nil if it can't be donated now
+const function donate(quest: Types.QuestData): boolean?
+	const item = quest.Item
+	const amount = QuestItems.GetMissing(quest)
+
+	--all at once, because the shrine only takes something every hour
+	if not item or State.Bees < 35 or not WindShrine.SetQuestOffer(item, amount) then
+		return nil
+	end
+
+	const result = do_toy("Wind Shrine", quest.Title)
+	WindShrine.SetQuestOffer(nil, 0)
+	return result
+end
+
 --- Returns nil if there was nothing to do
 const function do_action(quest: Types.QuestData): boolean?
 	if quest.Type == "Items" or quest.Type == "Share" then
@@ -123,6 +158,12 @@ const function do_action(quest: Types.QuestData): boolean?
 		end
 	elseif quest.Type == "Feed" then
 		return QuestItems.Feed(quest)
+	elseif quest.Type == "Donate" then
+		return donate(quest)
+	elseif quest.Type == "Craft" then
+		return Craft(quest)
+	elseif quest.Type == "Level" then
+		return LevelUp(quest)
 	elseif quest.Type == "RJ" then
 		return QuestItems.RoyalJelly(quest)
 	elseif quest.Type == "Toy" then

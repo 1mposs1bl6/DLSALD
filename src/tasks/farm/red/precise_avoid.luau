@@ -1,6 +1,5 @@
 const Manager = require("@s/core/manager")
 const State = require("@s/state")
-const StateConfig = require("@s/core/config").State
 
 const Bucket = require("@s/listeners/state").Items.Precise
 const Precise = require("@s/features/precise")
@@ -22,7 +21,7 @@ Manager.Add("precise_avoid", function(context)
 	if not field then return false end
 	-- stylua: ignore end
 
-	if StateConfig.precise and Precise.WantsMark() then
+	if Precise.IsEnabled() and Precise.WantsMark() then
 		const speed = State.Humanoid.WalkSpeed
 		const start_pos = State.Root.Position
 
