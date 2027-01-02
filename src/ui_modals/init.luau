@@ -1,4 +1,6 @@
 const CreateSettings = require("@s/ui_modals/settings")
+const Blooms, Petals = unpack(require("@s/ui_modals/schema/petal_priorities"))
+const Stacker, Discard = unpack(require("@s/ui_modals/schema/stickers"))
 
 const CreateSwitchList = require("@s/ui_modals/switch_list")
 
@@ -14,9 +16,9 @@ return {
 	MemoryMatch = require("@s/ui_modals/memory_match"),
 	Stickers = require("@s/ui_modals/stickers"),
 
-	Blooms = CreateSettings(require("@s/ui_modals/schema/blooms")),
+	Blooms = CreateSettings(Blooms),
 	Lobs = CreateSettings(require("@s/ui_modals/schema/lobs")),
-	Petals = CreateSettings(require("@s/ui_modals/schema/petals")),
+	Petals = CreateSettings(Petals),
 	Smiley = CreateSettings(
 		require("@s/ui_modals/schema/smiley"),
 		"Will always collect if smiley expires in less than 6 seconds"
@@ -37,18 +39,19 @@ return {
 	),
 
 	Schemas = {
-		require("@s/ui_modals/schema/blooms"),
+		Blooms,
 		require("@s/ui_modals/schema/cog_amulet"),
 		require("@s/ui_modals/schema/duped_tokens"),
 		require("@s/ui_modals/schema/farm_priorities"),
 		require("@s/ui_modals/schema/lobs"),
 		require("@s/ui_modals/schema/materials"),
 		require("@s/ui_modals/schema/memory_match"),
-		require("@s/ui_modals/schema/petals"),
+		Petals,
 		require("@s/ui_modals/schema/priority_tokens"),
 		require("@s/ui_modals/schema/rbc_materials"),
 		require("@s/ui_modals/schema/rbc_upgrades"),
 		require("@s/ui_modals/schema/smiley"),
-		require("@s/ui_modals/schema/stickers"),
+		Discard,
+		Stacker,
 	},
 }

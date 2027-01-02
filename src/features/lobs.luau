@@ -51,8 +51,8 @@ const function GetPriority(icon: string?): number?
 	return if StateConfig.quest_lobs and StateQuests.Lobs then 0 else nil
 end
 
---- The first place it lands at that can be reached in time
-const function GetSpot(data: Types.LobData, from: Vector3, walk_speed: number): Vector3?
+--- The first place it lands at that can be reached in time, and when
+const function GetSpot(data: Types.LobData, from: Vector3, walk_speed: number): (Vector3?, number)
 	const now = os.clock()
 
 	for _, spot in data.Spots do
@@ -63,10 +63,10 @@ const function GetSpot(data: Types.LobData, from: Vector3, walk_speed: number): 
 
 		const dx, dz = spot.Pos.X - from.X, spot.Pos.Z - from.Z
 		if math.sqrt(dx * dx + dz * dz) - CATCH_RANGE <= left * walk_speed then
-			return spot.Pos
+			return spot.Pos, spot.End
 		end
 	end
-	return nil
+	return nil, 0
 end
 
 --- Follows the flight like the game's own Lob effect to find where it can be caught

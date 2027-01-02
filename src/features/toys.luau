@@ -73,7 +73,11 @@ const function checks(name: string, data: Types.ClientStatCache): boolean
 		return false
 	elseif
 		name == "Night Memory Match"
-		and (Lighting.ClockTime < 19 and Lighting.ClockTime > 5 or State.Humanoid.WalkSpeed > 50)
+		and (
+			Lighting.ClockTime < 19 and Lighting.ClockTime > 5
+			or State.Humanoid.WalkSpeed < 29
+			or State.Humanoid.WalkSpeed > 50
+		)
 	then
 		return false
 	elseif
@@ -98,7 +102,7 @@ end
 
 const function get_printer_egg(data: Types.ClientStatCache): string?
 	for egg in StateConfig.printer_eggs do
-		const key = egg:gsub(" Egg", ""):gsub(" ", "")
+		const key = egg:gsub(" Egg", ""):gsub(" ", "") :: Types.EggTypeName
 		const amount = data.Eggs[key] or 0
 
 		if amount > 0 then
@@ -226,7 +230,7 @@ const function collect_loot(name: string, platform_pos: Vector3): boolean
 	while not Context.Cancelled and os.clock() < end_time do
 		if next(bucket.Sticker) or next(bucket.ItemToken) then
 			last_loot = os.clock()
-		elseif last_loot and os.clock() - last_loot > 3 then
+		elseif last_loot and os.clock() - last_loot > 2 then
 			break
 		end
 
@@ -323,14 +327,14 @@ const function DoToy(name: string, toy: Toy, waypoints: Types.Path?): boolean
 	end
 
 	console.Status(nil, "Doing", name)
-	Remotes.Button("Toys", false, Player, instance)
+	Remotes.Button("Toys", nil, Player, instance)
 
 	const activated = WaitWhile(function()
 		if Context.Cancelled then
 			return false
 		end
 
-		const _, color = Remotes.Button("Toys", true, Player, instance)
+		const _text, color = Remotes.Button("Toys", true, Player, instance)
 		return color ~= "Red"
 	end, 5)
 

@@ -68,7 +68,6 @@ return function(schema: Types.SchemaTab, note: string?, titles: boolean?)
 					local instance: GuiObject
 
 					if kind == "switch" then
-						--todo add icons for smiley
 						instance = CreateSwitch(group, item.Title, id, saved == true, set_value, item.Options)
 					elseif kind == "slider" then
 						-- stylua: ignore start

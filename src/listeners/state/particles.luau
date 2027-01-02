@@ -74,6 +74,8 @@ export type LobData = {
 	Field: string?,
 	read Icon: string?,
 	--- Where it can be caught, in the order it lands
+	--- When it lands at Pos
+	Land: number?,
 	read Spots: { LobSpot },
 }
 

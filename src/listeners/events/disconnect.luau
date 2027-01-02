@@ -8,16 +8,14 @@ const OnChange = Config.OnChange
 const State = require("@s/state")
 const Context = State.Context
 
-const Integrations = require("@s/integrations")
-const GetUrl = Integrations.GetUrl
-const HttpRequest = Integrations.Req
+const GetUrl = require("@s/integrations").GetUrl
+const Webhook = require("@s/integrations/webhook")
 
 const Services = require("@s/services")
 const GuiService = Services.GuiService :: any
 const TeleportService = Services.TeleportService :: any
 const ExperienceService = Services.ExperienceService :: any
 
-const HttpService = Services.HttpService
 const Player = Services.LocalPlayer
 const WaitWhile = Services.WaitWhile
 
@@ -58,11 +56,14 @@ const queue = get_fn({
 const WATCHER = "__WATCHER_SOURCE__"
 const LOADER = "const source = %q loadstring(source)(source, %q, %q, %d, %d, %q)"
 
-const function JoinPrivateServer(): boolean
-	const link = StateConfig.private_server_link
-	const code = link:match("[?&]privateServerLinkCode=([%w_%-]+)")
+const function get_link_code(link: string): string?
+	return link:match("[?&]privateServerLinkCode=([%w_%-]+)")
 		or link:match("[?&]linkCode=([%w_%-]+)")
 		or link:match("^%s*(%d+)%s*$")
+end
+
+const function JoinPrivateServer(): boolean
+	const code = get_link_code(StateConfig.private_server_link)
 
 	if not code then
 		return false
@@ -84,6 +85,12 @@ const function JoinPrivateServer(): boolean
 		placeId = game.PlaceId,
 		linkCode = code,
 	})
+
+	if ok and typeof(err) == "string" then
+		pcall(function()
+			TeleportService:TeleportToPlaceInstance(game.PlaceId, err, Player)
+		end)
+	end
 
 	if not ok then
 		const notify = assert(State.Notify)
@@ -166,17 +173,8 @@ const function on_changed(err: string?)
 		task.spawn(function()
 			if StateConfig.webhook and StateConfig.webhook_disconnect and StateConfig.webhook_url ~= "" then
 				const discord_id = StateConfig.webhook_disconnect_id
-
-				HttpRequest({
-					Method = "POST",
-					Url = StateConfig.webhook_url,
-					Headers = { ["Content-Type"] = "application/json" },
-					Body = HttpService:JSONEncode({
-						username = "Atlas BSS",
-						avatar_url = GetUrl("icon.png"),
-						content = if discord_id then `<@{discord_id}> {err}` else err,
-					}),
-				}, "Failed to send disconnect webhook")
+				const content = if discord_id ~= "" then `<@{discord_id}> {err}` else err
+				Webhook.Post(nil, nil, content)
 			end
 
 			--todo dashboard
@@ -221,11 +219,7 @@ OnChange("private_server_link", function(value)
 		return
 	end
 
-	const code = value:match("[?&]privateServerLinkCode=([%w_%-]+)")
-		or value:match("[?&]linkCode=([%w_%-]+)")
-		or value:match("^%s*(%d+)%s*$")
-
-	if code then
+	if get_link_code(value) then
 		return
 	end
 
@@ -241,6 +235,12 @@ OnChange("private_server_join", function()
 	if StateConfig.private_server_link == "" then
 		const notify = assert(State.Notify)
 		notify("Private Server", "Add a private server link first", { Type = "error" })
+		return
+	end
+
+	if not get_link_code(StateConfig.private_server_link) then
+		const notify = assert(State.Notify)
+		notify("Private Server", "The link needs to have privateServerLinkCode in it", { Type = "error" })
 		return
 	end
 

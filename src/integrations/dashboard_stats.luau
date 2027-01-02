@@ -1,10 +1,10 @@
 --- Sends the stats of this account to gumtune.net, so that its page there has something to show.
---- It only sends: nothing on the site can change a setting or control the player through this.
+--- It only sends: changing settings from the site is in integrations/dashboard and has its own switch.
 
 const State = require("@s/state")
 const Tasks = require("@s/core/tasks")
 const StateConfig = require("@s/core/config").State
-const Session = require("@s/listeners/state/session")
+const Session = require("@s/features/session").State
 const FindField = require("@s/movement/field").Find
 const GetUrl = require("@s/integrations").GetUrl
 
@@ -215,7 +215,7 @@ const function get_stats(): Body
 	const stats: Body = {
 		roblox_account_id = account_id,
 		honey = math.floor(honey),
-		honey_per_hour = math.floor(Session.HoneyGain / math.max(uptime, 1) * 3600),
+		honey_per_hour = math.floor(Session.Honey / math.max(uptime, 1) * 3600),
 		macro_uptime_seconds = math.floor(uptime),
 		planter_states = if ok_planters then planters else {},
 		quests = if ok_quests then { quests_list = quests } else nil,
@@ -402,7 +402,7 @@ end
 
 const function Start()
 	hook_console()
-	Tasks.Add("dashboard", function()
+	Tasks.Add("dashboard_stats", function()
 		while true do
 			task.wait(1)
 			Update()

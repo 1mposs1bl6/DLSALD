@@ -6,27 +6,15 @@ const Remotes = require("@s/remotes")
 const GameTypes = Remotes.MemoryMatchGameTypes
 const StickerTypes = Remotes.StickerTypes
 
+const MemoryMatch = require("@s/utils/constants/memory_match")
+const TitlesMap = MemoryMatch.Titles
+
 const ShowIf = require("@s/library/show_if")
+
 const Utils = require("@s/library/utils")
 const CreateModal = require("@s/library/elements/modal")
 const CreateFolder = require("@s/library/elements/folder")
 const CreateSwitch = require("@s/library/elements/switch")
-
-const map = {
-	Basic = "Memory Match",
-	BadgeGuild = "Mega Memory Match",
-	Night = "Night Memory Match",
-	["35Zone"] = "Extreme Memory Match",
-	Winter = "Winter Memory Match",
-}
-
-const order = {
-	"Basic",
-	"BadgeGuild",
-	"Night",
-	"35Zone",
-	"Winter",
-}
 
 local modal_instance: Frame?
 
@@ -47,15 +35,15 @@ return function(library: Types.UI)
 	const unsubscribes: { () -> () } = {}
 
 	for name: string, data: typeof(GameTypes.Basic) in GameTypes do
-		const display_name = map[name]
-		if not display_name then
+		const title = TitlesMap[name]
+		if not title then
 			continue
 		end
 
 		--idk how to format this 😭
 		const folder = CreateFolder(
 			nil,
-			display_name,
+			title,
 			box,
 			nil,
 			if name == "Basic"
@@ -67,7 +55,7 @@ return function(library: Types.UI)
 
 		const folder_box = folder.Box
 		folder.Instance.BackgroundColor3 = Utils.ModalTabsBackColor
-		folder.Instance.LayoutOrder = table.find(order, name) or 10
+		folder.Instance.LayoutOrder = table.find(MemoryMatch.Order, name) or 10
 
 		const id = `memorymatch_bl_{name}`
 		const saved = Config.Values[id]
@@ -97,15 +85,7 @@ return function(library: Types.UI)
 				else nil
 
 			if image then
-				const icon = Instance.new("ImageLabel")
-				icon.BackgroundTransparency = 1
-				icon.Image = image
-				icon.Position = UDim2.fromOffset(25, 0)
-				icon.Size = UDim2.fromOffset(20, 20)
-				icon.Parent = switch
-
-				const label = switch.TextButton.TextLabel
-				label.Position = UDim2.fromOffset(50, 0)
+				Utils.AddSwitchIcon(switch, image)
 			end
 
 			switches[switch] = string.lower(pool.Prize.Type) .. string.lower(name)

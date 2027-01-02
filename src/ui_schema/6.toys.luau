@@ -104,13 +104,18 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 	UI.NavBar("Items", {
 		UI.Folder("Stickers", {
 			UI.Switch("Auto Sticker Stacker", "stacker", false),
-			UI.Switch("Use Tickets If No Sticker", "stacker_tickets", true),
+			UI.Switch("Use Tickets If No Sticker", "stacker_tickets", false, {
+				Indent = true,
+				ShowIf = { Id = "stacker" },
+			}),
 			UI.Button("Configure Stickers", "sticker_stacker_open"),
 
 			UI.Switch("Auto Discard Stickers", "stacker_discard", false, {
 				Confirm = "Permanently discard unplaced stickers selected in Configure Stickers (Discard)?",
 			}),
 			UI.Button("Configure Stickers (Discard)", "sticker_discard_open"),
+
+			UI.Switch("Collect Hidden Stickers", "hidden_stickers", false),
 
 			UI.Switch("Auto Sticker Printer", "printer", false),
 			UI.Dropdown("Egg Types", "printer_eggs", {
@@ -124,7 +129,7 @@ return UI.Tab("Toys", "rbxassetid://10747361919", {
 				"Gifted Gold Egg",
 				"Gifted Diamond Egg",
 				"Gifted Mythic Egg",
-			}, nil, { Multiple = true }),
+			}, nil, { Multiple = true, Indent = true, ShowIf = { Id = "printer" } }),
 		}, { Enabled = true }),
 
 		UI.Folder("Dapper Bear Shop", {

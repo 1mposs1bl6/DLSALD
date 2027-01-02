@@ -347,6 +347,8 @@ const AnomaliesToggle = require("@s/listeners/events/anomalies")
 Config.OnChange("quest_puffs", PuffshroomsToggle)
 PuffshroomsToggle()
 
+const MobsToggle = require("@s/tasks/main/mobs")
+
 const function refresh()
 	Quests.Reset()
 	next_check = 0
@@ -392,6 +394,7 @@ for _, name in { "quest_enabled", "quest_xmas_all" } do
 	Config.OnChange(name, function()
 		refresh()
 		PuffshroomsToggle()
+		MobsToggle()
 	end)
 end
 

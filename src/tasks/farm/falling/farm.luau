@@ -2,22 +2,35 @@ const Types = require("@s/types")
 const State = require("@s/state")
 const RunService = require("@s/services").RunService
 
-return function<V>(
+return function<K, V>(
 	context: Types.Context,
-	bucket: { read [Vector3]: V? },
+	bucket: { read [K]: V? },
+	id: K,
 	target: Vector3,
 	range_sq: number,
 	disable_movement: boolean?
 ): boolean
 	const root, humanoid = State.Root, State.Humanoid
+	const item: any = bucket[id]
+
+	--a lob which was missed or hit by someone lands somewhere else
+	const function changed(): boolean
+		return item ~= nil
+			and item.Land ~= nil
+			and bucket[id] ~= nil
+			and (bucket[id] ~= item or os.clock() > item.Land + 0.3)
+	end
+
 	local last = root.Position
 
 	const start = os.clock()
 	local stuck = 0
 
 	while true do
-		if context.Cancelled or context.Cancelled2 or not bucket[target] then
+		if context.Cancelled or context.Cancelled2 or not bucket[id] then
 			return false
+		elseif changed() then
+			return true
 		end
 
 		const position = root.Position
@@ -46,7 +59,7 @@ return function<V>(
 		end
 	end
 
-	while not context.Cancelled and not context.Cancelled2 and bucket[target] do
+	while not context.Cancelled and not context.Cancelled2 and bucket[id] and not changed() do
 		if disable_movement then
 			humanoid:Move(Vector3.zero, false)
 			RunService.PreRender:Wait()

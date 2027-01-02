@@ -1,10 +1,11 @@
 const Types = require("@s/types")
 
 export type CacheNumberMap = { [string]: number? }
-export type CacheNumberMaps = { [string]: CacheNumberMap? }
 
 export type CacheTotals = {
 	GBCRem: number?,
+	Kills: CacheNumberMap,
+	QuestPoolCounts: { [string]: number },
 }
 
 export type HiveBalloonData = {
@@ -43,17 +44,39 @@ export type Amulet = {
 	read Mods: { AmuletMod },
 }
 
+export type BeequipFile = {
+	T: Types.BeequipTypeName,
+	Q: number,
+	IDs: { number },
+}
+
+export type BeequipEntry = BeequipFile & {
+	File: BeequipFile?,
+}
+
 export type ClientStatCache = {
 	Abilities: { [string]: AbilityData? },
 	Accessories: { string },
 	Amulets: { [string]: Amulet? }?,
+	Beequips: {
+		Case: { BeequipEntry },
+		Storage: { BeequipEntry },
+		Inbox: { BeequipEntry },
+	},
 	Collectors: { string },
-	Eggs: CacheNumberMap,
+	Eggs: { [Types.EggTypeName]: number? },
 	EquippedParachute: string,
 	EquippedSprinkler: string,
 	Groups: { number },
 	HiveBalloon: HiveBalloonData?,
 	Honeycomb: HoneycombData?,
+	MiscInfo: {
+		DBDrives: { Counts: { number } }?,
+	},
+	MonsterHPs: {
+		["Stump Snail"]: number?,
+		["Commando Chick"]: number?,
+	}?,
 	MonsterTimes: CacheNumberMap,
 	PlayerActiveTimes: CacheNumberMap,
 	RoboChallenges: { ActiveChallenge: Types.RBCChallenge? }?,
